@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import ProjectList from '../components/ProjectList.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { getProjects } from '../lib/projects';
+import { sitePath } from '../lib/site-path';
+import { loadLocalReviewMetrics } from '../lib/local-review-metrics';
+import { featuredExperience } from '../data/experience';
+import { capabilities } from '../data/skills';
+
+const featured = (await getProjects()).filter(({ data }) => data.featured);
+const reviewMetrics = loadLocalReviewMetrics();
+---
+
+<Base
+  home
+  title="John Curbi | Senior WordPress & Web Developer"
+  description="John Curbi is a Senior WordPress and Web Developer with 12+ years of experience in CMS operations, automation and performance. Open to full-time roles."
+>
+  <section class="wrap hero" aria-labelledby="home-title">
+    <div class="hero-identity">
+      <p class="availability">Open to full-time roles</p>
+      <h1 id="home-title">John Curbi</h1>
+      <p class="hero-role">Senior WordPress &amp; Web Developer</p>
+      <p class="lede">I build and maintain production WordPress and MODX sites. My work spans update automation, CMS security and performance tuning.</p>
+      <div class="actions">
+        <a class="button" href="#selected-work" tabindex="0">View selected work</a>
+        <a class="text-action" href={sitePath('resume/')} tabindex="0">View résumé</a>
+      </div>
+    </div>
+    <div class="hero-experience">
+      <p class="hero-tenure"><strong>12+ years</strong> in web development</p>
+      <p>Multi-site CMS maintenance and production hosting with DevOps.</p>
+      <a class="text-action" href={sitePath('experience/')} tabindex="0">View full experience</a>
+    </div>
+  </section>
+
+  <section class="wrap section section-rule selected-work" id="selected-work" aria-labelledby="selected-title">
+    <SectionHeading id="selected-title" title="Selected work" />
+    <ProjectList projects={featured} featuredEvidence reviewMetrics={reviewMetrics} />
+    <a class="text-action section-link" href={sitePath('projects/')} tabindex="0">All projects</a>
+  </section>
+
+  <section class="scope-band" id="production-scope" aria-labelledby="scope-title">
+    <div class="wrap scope-inner">
+      <SectionHeading id="scope-title" title="Production CMS operations" description="My work spans development, maintenance and production support." />
+      <p class="scope-summary">I maintain WordPress and MODX sites, work with DevOps on staging and production hosting, and document maintenance procedures for handover.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="skills-title">
+    <SectionHeading id="skills-title" title="Technical capabilities" />
+    <ul class="capability-list" role="list">
+      {capabilities.map(({ title, copy }) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap section section-rule career-section" id="experience" aria-labelledby="experience-title">
+    <SectionHeading id="experience-title" title="Career overview" />
+    <ExperienceList roles={featuredExperience} />
+    <a class="text-action section-link" href={sitePath('experience/')} tabindex="0">View employment history</a>
+  </section>
+  <section class="wrap section section-rule recruitment" aria-labelledby="recruitment-title">
+    <SectionHeading id="recruitment-title" title="Hiring a WordPress or web developer?" description="I’m open to full-time roles involving production CMS maintenance, automation and performance." />
+    <div class="actions">
+      <a class="button" href={sitePath('contact/')} tabindex="0">Contact me about a full-time role</a>
+      <a class="text-action" href={sitePath('resume/')} tabindex="0">View the printable résumé</a>
+    </div>
+  </section>
+</Base>

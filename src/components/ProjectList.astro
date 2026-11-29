@@ -1,0 +1,70 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { loadLocalReviewMetrics } from '../lib/local-review-metrics';
+import PerformanceTable from './PerformanceTable.astro';
+import UpdateWorkflow from './UpdateWorkflow.astro';
+import { projectContexts } from '../lib/projects';
+import { sitePath } from '../lib/site-path';
+
+interface Props {
+  projects: readonly CollectionEntry<'projects'>[];
+  headingLevel?: 'h2' | 'h3';
+  featuredEvidence?: boolean;
+  reviewMetrics?: ReturnType<typeof loadLocalReviewMetrics>;
+}
+
+const { projects, headingLevel: Heading = 'h3', featuredEvidence = false, reviewMetrics } = Astro.props;
+---
+
+<ul class="project-list" role="list">
+  {projects.map(({ id, data }) => {
+    const ci = data.links.find(({ kind }) => kind === 'ci');
+    const performance = data.reviewEvidence === 'wordpress-performance';
+    const hasEvidence = featuredEvidence && (Boolean(data.evidence) || data.workflow.length > 0 || performance);
+    return (
+      <li id={id} class:list={['project-row', { 'project-row-featured': featuredEvidence }]}>
+        <div class="project-overview">
+          <div class="project-identity">
+            <p class="technical-label">{projectContexts[data.context]} · {data.version ?? data.kind}</p>
+            <Heading>{data.title}</Heading>
+          </div>
+          <div class="project-description">
+            <p>{data.summary}</p>
+            <ul class="platform-list" role="list">
+              {data.platforms.map((platform) => <li>{platform}</li>)}
+            </ul>
+            {data.detailStatus === 'case-study' && (
+              <a class="text-action" href={sitePath(`projects/${id}/`)} tabindex="0">
+                Read case study<span class="sr-only"> for {data.title}</span>
+              </a>
+            )}
+          </div>
+        </div>
+        {hasEvidence && (
+          <div class="project-proof">
+            {data.evidence && (
+              <>
+                <p class="proof-heading">{data.evidence.title}</p>
+                <dl class="release-facts">
+                  {data.evidence.items.slice(0, 2).map(({ value, label }) => (
+                    <div><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                </dl>
+                {ci && <a class="text-action" href={ci.url} tabindex="0">View passing GitHub Actions run</a>}
+              </>
+            )}
+            {data.workflow.length > 0 && <UpdateWorkflow steps={data.workflow} />}
+            {performance && (reviewMetrics ? (
+              <PerformanceTable metrics={reviewMetrics} />
+            ) : (
+              <>
+                <p class="proof-heading">Mobile performance comparison</p>
+                <p>Measured load time, mobile PageSpeed and automated accessibility before and after optimization.</p>
+              </>
+            ))}
+          </div>
+        )}
+      </li>
+    );
+  })}
+</ul>

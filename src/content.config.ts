@@ -1,0 +1,47 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { getReleaseConfig } from '../release.config.mjs';
+
+const publicLink = z.object({
+  label: z.string().min(1),
+  url: z.url({ protocol: /^https$/ }),
+});
+
+const projects = defineCollection({
+  loader: glob({
+    pattern: [
+      'src/content/projects/*.md',
+      ...(getReleaseConfig().localReview ? ['.review/private/projects/*.md'] : []),
+    ],
+    generateId: ({ entry }) => entry.split('/').at(-1)!.replace(/\.md$/, ''),
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+    summary: z.string().min(1),
+    order: z.number().int().positive(),
+    featured: z.boolean().default(false),
+    kind: z.string().min(1),
+    context: z.enum(['personal', 'employer', 'agency']),
+    projectType: z.enum(['toolkit', 'automation', 'cms', 'integration', 'static-site', 'full-stack']),
+    platforms: z.array(z.string()).min(1),
+    detailStatus: z.enum(['summary', 'case-study']),
+    publication: z.enum(['public', 'review']),
+    version: z.string().optional(),
+    reviewEvidence: z.literal('wordpress-performance').optional(),
+    related: z.array(z.string()).default([]),
+    links: z.array(publicLink.extend({ kind: z.literal('ci').optional() })).default([]),
+    workflow: z.array(z.string().min(1)).default([]),
+    sources: z.array(publicLink.extend({ description: z.string().min(1) })).default([]),
+    evidence: z.object({
+      title: z.string().min(1),
+      context: z.string().min(1),
+      items: z.array(z.object({
+        value: z.string().min(1),
+        label: z.string().min(1),
+      })).min(1),
+    }).optional(),
+  }),
+});
+
+export const collections = { projects };

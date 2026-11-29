@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { sitePath } from '../lib/site-path';
+---
+
+<Base title="Page not found | John Curbi" description="Return to John Curbi’s portfolio." errorPage>
+  <section class="wrap page-intro">
+    <h1>Page not found</h1>
+    <p class="lede">Use the portfolio homepage to find projects and experience.</p>
+    <div class="actions">
+      <a class="button" href={sitePath()} tabindex="0">Return to homepage</a>
+    </div>
+  </section>
+</Base>

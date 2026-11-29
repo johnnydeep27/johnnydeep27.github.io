@@ -1,0 +1,25 @@
+---
+import type { ExperienceEntry } from '../data/experience';
+
+interface Props {
+  roles: readonly ExperienceEntry[];
+  headingLevel?: 'h2' | 'h3';
+  expanded?: boolean;
+}
+
+const { roles, headingLevel: Heading = 'h3', expanded = false } = Astro.props;
+---
+
+<ol class="career-list" role="list">
+  {roles.map(({ employer, role, dates, summary, highlights }) => (
+    <li>
+      <p class="technical-label">{dates}</p>
+      <div>
+        <Heading>{employer}</Heading>
+        <p class="career-role">{role}</p>
+        <p>{summary}</p>
+        {expanded && highlights && <ul class="role-highlights">{highlights.map((highlight) => <li>{highlight}</li>)}</ul>}
+      </div>
+    </li>
+  ))}
+</ol>

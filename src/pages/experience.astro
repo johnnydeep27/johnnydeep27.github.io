@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { experience } from '../data/experience';
+import { profile } from '../data/profile';
+import { capabilities, foundations } from '../data/skills';
+import { sitePath } from '../lib/site-path';
+---
+
+<Base title="Experience and Technical Skills | John Curbi" description="Employment history, production CMS scope and technical skills for John Curbi, Senior WordPress and Web Developer." current="experience">
+  <section class="wrap page-intro" aria-labelledby="experience-title">
+    <h1 id="experience-title">Experience</h1>
+    <p class="lede">{profile.summary}</p>
+    <div class="actions">
+      <a class="text-action" href="#skills" tabindex="0">Technical skills</a>
+      <a class="text-action" href={sitePath('resume/')} tabindex="0">View résumé</a>
+    </div>
+  </section>
+  <section class="wrap section experience-history" aria-label="Employment history">
+    <ExperienceList roles={experience} headingLevel="h2" expanded />
+    <a class="text-action section-link" href={sitePath('projects/')} tabindex="0">Explore projects</a>
+  </section>
+  <section class="wrap section" id="skills" aria-labelledby="skills-title">
+    <SectionHeading id="skills-title" title="Technical skills" />
+    <ul class="capability-list" role="list">
+      {capabilities.map(({ title, copy }) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="skills-foundation section-rule">
+      <h3>Web development foundations</h3>
+      <p>{foundations}</p>
+      <h3>Demonstrated in the toolkit and portfolio</h3>
+      <p>Static site development with Astro and TypeScript, supported by Playwright and GitHub Actions checks.</p>
+      <a class="text-action" href={sitePath('projects/ai-web-development-toolkit/')} tabindex="0">Read toolkit case study</a>
+    </div>
+  </section>
+</Base>

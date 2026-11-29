@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+const caseStudies = projects.filter(({ data }) => data.detailStatus === 'case-study');
+const summaries = projects.filter(({ data }) => data.detailStatus === 'summary');
+---
+
+<Base
+  title="Projects | John Curbi"
+  description="Published developer work by John Curbi, including a reusable Astro starter and its verified release."
+  current="projects"
+>
+  <section class="wrap page-intro" aria-labelledby="projects-title">
+    <h1 id="projects-title">Projects</h1>
+    <p class="lede">Selected work with technical decisions, source material and verification evidence.</p>
+  </section>
+  <section class="wrap project-index" aria-labelledby="case-studies">
+    <h2 id="case-studies">Case studies</h2>
+    <ProjectList projects={caseStudies} />
+  </section>
+  {summaries.length > 0 && <section class="wrap section section-rule" aria-labelledby="more-projects">
+    <h2 id="more-projects">More projects</h2>
+    <ProjectList projects={summaries} />
+  </section>}
+</Base>

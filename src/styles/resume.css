@@ -1,0 +1,45 @@
+.resume { max-inline-size: 54rem; padding-block-end: var(--section-space); }
+.resume-header { padding-block-end: var(--space-6); }
+.resume-profile { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; padding: 0; margin-block-start: var(--space-3); }
+.resume-profile li { min-inline-size: 0; }
+.resume-profile a { display: inline-flex; align-items: center; min-block-size: 1.75rem; overflow-wrap: anywhere; }
+.print-instructions { max-inline-size: 62ch; margin-block-start: var(--space-5); color: var(--muted); }
+.resume section + section { margin-block-start: var(--space-6); }
+.resume section > h2 { margin-block-end: var(--space-3); }
+.resume-skills { list-style: none; padding: 0; }
+.resume-skills li { margin-block: var(--space-2); }
+.resume-skills strong { display: block; }
+.resume-achievements { list-style: disc; padding-inline-start: 1.25em; }
+.resume-achievements li + li { margin-block-start: var(--space-2); }
+
+@page { margin: 15mm 16mm; }
+
+@media print {
+  html { color-scheme: light; }
+  body { background: white; color: #151515; font: 11pt/1.36 system-ui, sans-serif; }
+  body > :is(.skip-area, .site-header, .site-footer),
+  .print-instructions, .resume-projects, .resume-download { display: none; }
+  .resume { width: 100%; max-inline-size: none; padding: 0; }
+  .resume-header { padding: 0; margin-block-end: 9pt; }
+  .resume :is(h1, h2, h3, .hero-role) { color: #151515; font-family: system-ui, sans-serif; letter-spacing: normal; break-after: avoid; }
+  .resume h1 { font-size: 20pt; line-height: 1.12; }
+  .resume .hero-role { margin-block-start: 2pt; font-size: 12pt; }
+  .resume h2 { font-size: 12pt; }
+  .resume h3 { font-size: 11pt; }
+  .resume .resume-profile, .resume section > h2 { margin-block: 2pt 3pt; }
+  .resume .resume-profile { display: block; }
+  .resume .resume-profile a { display: inline; color: inherit; }
+  .resume section + section { margin-block-start: 7pt; }
+  .resume .career-list { margin: 0; list-style: none; }
+  .resume .career-list > li { display: block; padding: 4pt 0; border: 0; break-inside: avoid; }
+  .resume .career-list .technical-label { margin-block-end: 1pt; color: #151515; font: inherit; }
+  .resume .career-list :is(h3, .career-role) { display: inline; margin: 0; }
+  .resume .career-role::before { content: ' · '; }
+  .resume .career-list li div p { max-inline-size: none; color: #151515; }
+  .resume .role-highlights { margin-block-start: 2pt; }
+  .resume .role-highlights li + li { margin-block-start: 1pt; }
+  .resume-skills li { margin: 0; break-inside: avoid; }
+  .resume-skills strong { display: inline; margin-inline-end: 4pt; }
+  .resume-achievements li + li { margin-block-start: 0; }
+  .resume p { orphans: 2; widows: 2; }
+}

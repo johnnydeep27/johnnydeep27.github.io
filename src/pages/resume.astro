@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import { experience } from '../data/experience';
+import { profile, recruitmentMailto, resumePdf } from '../data/profile';
+import { capabilities, foundations } from '../data/skills';
+import { sitePath } from '../lib/site-path';
+import '../styles/resume.css';
+---
+
+<Base title="Résumé | John Curbi" description="Printable résumé for John Curbi, Senior WordPress and Web Developer, with employment history, technical skills and selected achievements." current="resume">
+  <article class="wrap resume">
+    <header class="page-intro resume-header">
+      <h1>{profile.name}</h1>
+      <p class="hero-role">{profile.title}</p>
+      <ul class="resume-profile" role="list">
+        <li><a href={recruitmentMailto} tabindex="0">{profile.recruitmentEmail}</a></li>
+        <li><a href={profile.linkedin} tabindex="0">{profile.linkedin.replace('https://www.', '').replace(/\/$/, '')}</a></li>
+        <li><a href={profile.github} tabindex="0">{profile.github.replace('https://', '')}</a></li>
+        <li><a href={profile.website} tabindex="0">{new URL(profile.website).hostname}</a></li>
+      </ul>
+      <p class="print-instructions">To print or save a PDF, choose Print in your browser. Select A4 or US Letter, then print or choose Save as PDF.</p>
+      <a class="button resume-download section-link" href={sitePath(resumePdf)} download tabindex="0">Download résumé (PDF, A4)</a>
+    </header>
+    <section aria-labelledby="resume-summary">
+      <h2 id="resume-summary">Professional summary</h2>
+      <p>{profile.summary}</p>
+    </section>
+    <section aria-labelledby="resume-history">
+      <h2 id="resume-history">Employment history</h2>
+      <ExperienceList roles={experience} expanded />
+    </section>
+    <section aria-labelledby="resume-skills">
+      <h2 id="resume-skills">Technical skills</h2>
+      <ul class="resume-skills" role="list">
+        {capabilities.map(({ title, copy }) => <li><strong>{title}</strong><span>{copy}</span></li>)}
+        <li><strong>Development foundations</strong><span>{foundations}</span></li>
+      </ul>
+    </section>
+    <section aria-labelledby="resume-achievements">
+      <h2 id="resume-achievements">Selected achievements</h2>
+      <ul class="resume-achievements">
+        <li>Led ongoing WordPress and MODX maintenance at ADEC Innovations, combining CMS development, release support and technical search work.</li>
+        <li>Released version 1.0.0 of a public Astro web development toolkit with delivery standards, CI and 76 passing browser tests across four profiles.</li>
+      </ul>
+      <a class="text-action resume-projects" href={sitePath('projects/')} tabindex="0">View project case studies</a>
+    </section>
+  </article>
+</Base>

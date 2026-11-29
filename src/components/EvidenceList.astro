@@ -1,0 +1,16 @@
+---
+interface Props {
+  items: readonly { value: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="evidence-list">
+  {items.map(({ value, label }) => (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  ))}
+</dl>

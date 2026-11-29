@@ -1,0 +1,103 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EvidenceList from '../../components/EvidenceList.astro';
+import PerformanceTable from '../../components/PerformanceTable.astro';
+import UpdateWorkflow from '../../components/UpdateWorkflow.astro';
+import { getCaseStudies, projectContexts } from '../../lib/projects';
+import { loadLocalReviewMetrics } from '../../lib/local-review-metrics';
+import { sitePath } from '../../lib/site-path';
+
+export async function getStaticPaths() {
+  const projects = await getCaseStudies();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project, related: projects.filter(({ id }) => project.data.related.includes(id)) },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  related: CollectionEntry<'projects'>[];
+}
+
+const { project, related } = Astro.props;
+const { title, summary, version, kind, context, links, evidence, sources, workflow, reviewEvidence } = project.data;
+const metrics = reviewEvidence === 'wordpress-performance' ? loadLocalReviewMetrics() : undefined;
+const { Content, headings } = await render(project);
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+
+<Base title={`${title} | John Curbi`} description={summary} current="case-study">
+  <article>
+    <header class="wrap page-intro case-intro">
+      <a class="text-action back-link" href={sitePath('projects/')} tabindex="0">All projects</a>
+      <p class="technical-label">{projectContexts[context]} · {version ?? kind}</p>
+      <h1>{title}</h1>
+      <p class="lede">{summary}</p>
+      {links.length > 0 && (
+        <div class="actions">
+          {links.map(({ label, url }, index) => (
+            <a class={index === 0 ? 'button' : 'text-action'} href={url} tabindex="0">{label}</a>
+          ))}
+        </div>
+      )}
+    </header>
+    {evidence && (
+      <section class="scope-band" aria-labelledby="case-evidence-title">
+        <div class="wrap scope-inner">
+          <header class="section-heading">
+            <h2 id="case-evidence-title">{evidence.title}</h2>
+            <p>{evidence.context}</p>
+          </header>
+          <EvidenceList items={evidence.items} />
+        </div>
+      </section>
+    )}
+    {(metrics || workflow.length > 0) && (
+      <div class="wrap case-intro-evidence">
+        <div class="project-proof">
+          {metrics && <PerformanceTable metrics={metrics} />}
+          {workflow.length > 0 && <UpdateWorkflow steps={workflow} />}
+        </div>
+      </div>
+    )}
+    <div class="wrap section case-body">
+      <div class="case-layout">
+        {sections.length > 0 && (
+          <nav class="case-nav" aria-labelledby="case-nav-title">
+            <h2 id="case-nav-title">On this page</h2>
+            <ul role="list">
+              {sections.map(({ slug, text }) => <li><a href={`#${slug}`} tabindex="0">{text}</a></li>)}
+            </ul>
+          </nav>
+        )}
+        <div class="case-copy">
+          <Content />
+        </div>
+        {sources.length > 0 && (
+          <aside class="case-sources" aria-labelledby="source-title">
+            <h2 id="source-title">Repository structure</h2>
+            <ul role="list">
+              {sources.map(({ label, url, description }) => (
+                <li><a href={url} tabindex="0"><code>{label}</code></a><p>{description}</p></li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </div>
+    {related.length > 0 && (
+      <section class="wrap section section-rule case-related" aria-labelledby="related-title">
+        <h2 id="related-title">Related case studies</h2>
+        <ul role="list">
+          {related.map(({ id, data }) => <li><a class="text-action" href={sitePath(`projects/${id}/`)} tabindex="0">{data.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+    <nav class="wrap case-next section-rule" aria-label="Continue exploring">
+      <a class="text-action" href={sitePath('#selected-work')} tabindex="0">Back to selected work</a>
+      <a class="text-action" href={sitePath('experience/')} tabindex="0">View full experience</a>
+    </nav>
+  </article>
+</Base>

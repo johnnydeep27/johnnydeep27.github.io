@@ -1,0 +1,22 @@
+---
+import type { loadLocalReviewMetrics } from '../lib/local-review-metrics';
+
+interface Props {
+  metrics: NonNullable<ReturnType<typeof loadLocalReviewMetrics>>;
+}
+
+const { metrics } = Astro.props;
+---
+
+<table class="performance-table">
+  <caption>
+    <span class="proof-heading">Historical mobile measurements</span>
+    <span>Reported in the résumé. Local review only. Publication approval pending.</span>
+  </caption>
+  <thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+  <tbody>
+    {metrics.map(({ label, values }) => (
+      <tr><th scope="row">{label}</th>{values.map((value) => <td>{value}</td>)}</tr>
+    ))}
+  </tbody>
+</table>

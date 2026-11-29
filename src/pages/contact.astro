@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, recruitmentMailto, resumePdf } from '../data/profile';
+import { sitePath } from '../lib/site-path';
+---
+
+<Base title="Contact John Curbi | Full-Time Web Development" description="Contact John Curbi about full-time senior WordPress and web development roles. Find his résumé, LinkedIn and GitHub." current="contact">
+  <section class="wrap page-intro" aria-labelledby="contact-title">
+    <h1 id="contact-title">Contact</h1>
+    <p class="lede">I’m open to full-time WordPress and web development roles. Email me about the role, your team and what you need the new hire to own.</p>
+    <div class="actions">
+      <a class="button" href={recruitmentMailto} tabindex="0">Email John Curbi</a>
+      <a class="text-action" href={recruitmentMailto} tabindex="0">{profile.recruitmentEmail}</a>
+    </div>
+  </section>
+  <section class="wrap section section-rule" aria-labelledby="profiles-heading">
+    <h2 id="profiles-heading">Résumé and professional profiles</h2>
+    <ul class="contact-links" role="list">
+      <li><a class="text-action" href={sitePath('resume/')} tabindex="0">View HTML résumé</a></li>
+      <li><a class="text-action" href={sitePath(resumePdf)} download tabindex="0">Download résumé (PDF, A4)</a></li>
+      <li><a class="text-action" href={profile.linkedin} tabindex="0">Connect on LinkedIn</a></li>
+      <li><a class="text-action" href={profile.github} tabindex="0">View GitHub profile</a></li>
+    </ul>
+  </section>
+</Base>

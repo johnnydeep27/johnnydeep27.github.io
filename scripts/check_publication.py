@@ -10,13 +10,14 @@ from xml.etree import ElementTree
 
 ORIGIN = "https://johnnydeep27.github.io"
 EMAIL = "john.curbi27@gmail.com"
+SEARCH_CONSOLE_FILE = "google3ac7c5a34d53e0ef.html"
 ROUTES = {
     "/", "/contact/", "/experience/", "/resume/", "/projects/",
     "/projects/ai-web-development-toolkit/", "/404.html",
 }
 STATIC = {
     "favicon.ico", "social-preview.png", "john-curbi-resume.pdf", "robots.txt",
-    "fonts/inter-OFL.txt", "fonts/manrope-OFL.txt",
+    "fonts/inter-OFL.txt", "fonts/manrope-OFL.txt", SEARCH_CONSOLE_FILE,
 }
 PDF_LINKS = {
     f"mailto:{EMAIL}", f"{ORIGIN}/", "https://github.com/johnnydeep27",
@@ -69,7 +70,10 @@ def validate_pdf(path):
 def validate_output(root, indexable):
     pages = {}
     for path in root.rglob("*.html"):
-        route = "/" + path.relative_to(root).as_posix()
+        relative = path.relative_to(root).as_posix()
+        if relative == SEARCH_CONSOLE_FILE:
+            continue
+        route = "/" + relative
         if route.endswith("/index.html"):
             route = route.removesuffix("index.html")
         html = path.read_text(encoding="utf-8")
@@ -82,6 +86,8 @@ def validate_output(root, indexable):
     if indexable:
         expected.add("sitemap.xml")
     require(expected <= files, "Missing required distributable assets.")
+    require((root / SEARCH_CONSOLE_FILE).read_bytes() == f"google-site-verification: {SEARCH_CONSOLE_FILE}".encode("ascii"),
+            "Search Console verification file differs from the supplied content.")
     require(all(re.fullmatch(r"_astro/[A-Za-z0-9_.-]+\.(?:css|woff2)", extra) for extra in files - expected),
             "Unexpected file in the distributable artifact.")
     for route, doc in pages.items():

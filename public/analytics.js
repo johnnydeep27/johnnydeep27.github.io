@@ -8,6 +8,10 @@
   const status = controls.querySelector('[data-analytics-status]');
   const allow = controls.querySelector('[data-analytics-choice="allow"]');
   const deny = controls.querySelector('[data-analytics-choice="deny"]');
+  const pageContext = {
+    page_location: new URL(privacy.dataset.analyticsPage, location.origin).href,
+    page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+  };
   const eventNames = new Set([
     'resume_download', 'project_click', 'github_click', 'contact_click', 'email_click', 'linkedin_click',
   ]);
@@ -38,16 +42,19 @@
       ad_personalization: 'denied',
     });
     gtag('consent', 'update', { analytics_storage: 'granted' });
+    // Give the Google tag its page-view defaults before it initializes.
+    gtag('set', { ...pageContext, send_page_view: false });
     gtag('js', new Date());
     gtag('config', measurementId, {
+      send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_domain: 'none',
       cookie_expires: preferenceDays * 86400,
       cookie_update: false,
-      page_location: new URL(privacy.dataset.analyticsPage, location.origin).href,
-      page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+      ...pageContext,
     });
+    gtag('event', 'page_view', { send_to: measurementId, ...pageContext });
     const script = document.createElement('script');
     script.async = true;
     script.referrerPolicy = 'no-referrer';
@@ -94,7 +101,7 @@
     const link = event.target instanceof Element && event.target.closest('a[data-analytics-event]');
     if (!link || !eventNames.has(link.dataset.analyticsEvent)) return;
     const projectId = link.dataset.analyticsProject;
-    const parameters = { send_to: measurementId };
+    const parameters = { send_to: measurementId, ...pageContext };
     if (link.dataset.analyticsEvent === 'project_click' && /^[a-z0-9-]+$/.test(projectId || '')) {
       parameters.project_id = projectId;
     }

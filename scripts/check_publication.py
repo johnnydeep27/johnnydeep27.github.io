@@ -13,7 +13,7 @@ EMAIL = "john.curbi27@gmail.com"
 SEARCH_CONSOLE_FILE = "google3ac7c5a34d53e0ef.html"
 ROUTES = {
     "/", "/contact/", "/experience/", "/resume/", "/projects/", "/privacy/",
-    "/projects/ai-web-development-toolkit/", "/projects/gcs-farmhouse/", "/404.html",
+    "/projects/ai-web-development-toolkit/", "/projects/casa-elena/", "/projects/gcs-farmhouse/", "/404.html",
 }
 PROJECT_SCREENSHOTS = {
     "images/projects/gcs-farmhouse/home-desktop.webp",

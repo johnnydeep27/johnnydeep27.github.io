@@ -1,0 +1,30 @@
+<figure class="project-media">
+  <div class="arches" aria-hidden="true"><span></span><span></span><span></span></div>
+  <figcaption>Concept illustration</figcaption>
+</figure>
+
+<style>
+  .arches {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 5%;
+    aspect-ratio: 3 / 1;
+    padding: 6% 8%;
+    background: var(--ink);
+  }
+  .arches span {
+    inline-size: 22%;
+    block-size: 74%;
+    border: 1px solid var(--amber-light);
+    border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+  }
+  .arches span:nth-child(2) {
+    block-size: 100%;
+    background: var(--accent);
+  }
+  .arches span:nth-child(3) {
+    block-size: 56%;
+    border-color: var(--dark-muted);
+  }
+</style>

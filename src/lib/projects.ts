@@ -35,4 +35,5 @@ export const projectContexts = {
   personal: 'Personal project',
   employer: 'Employer project',
   agency: 'Agency subcontract',
+  client: 'Client project',
 };

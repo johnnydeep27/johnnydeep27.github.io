@@ -81,7 +81,7 @@ test('analytics requires consent, measures approved links and honors withdrawal'
       send_to: 'G-P1312E2Z3W',
       page_location: new URL('/', page.url()).href,
       page_referrer: '',
-      ...(name === 'project_click' ? { project_id: 'gcs-farmhouse' } : {}),
+      ...(name === 'project_click' ? { project_id: 'casa-elena' } : {}),
     });
   }
 

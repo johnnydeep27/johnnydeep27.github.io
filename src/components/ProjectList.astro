@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import type { loadLocalReviewMetrics } from '../lib/local-review-metrics';
 import PerformanceTable from './PerformanceTable.astro';
+import ProjectIllustration from './ProjectIllustration.astro';
 import UpdateWorkflow from './UpdateWorkflow.astro';
 import { projectContexts } from '../lib/projects';
 import { sitePath } from '../lib/site-path';
@@ -22,12 +23,12 @@ const { projects, headingLevel: Heading = 'h3', featured = false, reviewMetrics 
     const hasScreenshots = data.screenshots.length > 0;
     const hasWorkflow = data.workflow.length > 0;
     const performance = featured && data.reviewEvidence === 'wordpress-performance';
-    const hasVisual = hasScreenshots || hasWorkflow || performance;
+    const hasVisual = hasScreenshots || hasWorkflow || performance || Boolean(data.visual);
     return (
       <li id={id} class:list={['project-row', { 'project-row-visual': hasVisual, 'project-row-screenshots': hasScreenshots }]}>
         <div class="project-overview">
           <div class="project-identity">
-            {!live && <p class="technical-label">{projectContexts[data.context]} · {data.version ?? data.kind}</p>}
+            {(!live || data.status) && <p class="technical-label">{projectContexts[data.context]} · {data.status ?? data.version ?? data.kind}</p>}
             <Heading>{data.title}</Heading>
           </div>
           <div class="project-description">
@@ -45,6 +46,7 @@ const { projects, headingLevel: Heading = 'h3', featured = false, reviewMetrics 
             </div>
           </div>
         </div>
+        {data.visual === 'abstract-hospitality' && <ProjectIllustration />}
         {hasScreenshots && (
           <figure class="project-media">
             <div class="project-media-images">

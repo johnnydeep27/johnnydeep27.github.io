@@ -3,6 +3,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EvidenceList from '../../components/EvidenceList.astro';
 import PerformanceTable from '../../components/PerformanceTable.astro';
+import ProjectIllustration from '../../components/ProjectIllustration.astro';
 import UpdateWorkflow from '../../components/UpdateWorkflow.astro';
 import { getCaseStudies, projectContexts } from '../../lib/projects';
 import { loadLocalReviewMetrics } from '../../lib/local-review-metrics';
@@ -22,7 +23,7 @@ interface Props {
 }
 
 const { project, related } = Astro.props;
-const { title, summary, version, kind, context, links, screenshots, evidence, sources, workflow, workflowTitle, reviewEvidence } = project.data;
+const { title, summary, status, visual, version, kind, context, links, screenshots, evidence, sources, workflow, workflowTitle, reviewEvidence } = project.data;
 const metrics = reviewEvidence === 'wordpress-performance' ? loadLocalReviewMetrics() : undefined;
 const { Content, headings } = await render(project);
 const sections = headings.filter(({ depth }) => depth === 2);
@@ -32,7 +33,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
   <article>
     <header class="wrap page-intro case-intro">
       <a class="text-action back-link" href={sitePath('projects/')} tabindex="0">All projects</a>
-      <p class="technical-label">{projectContexts[context]} · {version ?? kind}</p>
+      <p class="technical-label">{projectContexts[context]} · {status ?? version ?? kind}</p>
       <h1>{title}</h1>
       <p class="lede">{summary}</p>
       {links.length > 0 && (
@@ -43,6 +44,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
         </div>
       )}
     </header>
+    {visual === 'abstract-hospitality' && <div class="wrap case-intro-evidence"><ProjectIllustration /></div>}
     {screenshots.length > 0 && (
       <section class="wrap section case-gallery" aria-labelledby="case-screenshots-title">
         <h2 id="case-screenshots-title">Project screenshots</h2>

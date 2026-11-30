@@ -14,6 +14,7 @@ const pages = [
   { path: './contact/', heading: 'Contact' },
   { path: './resume/', heading: 'John Curbi' },
   { path: './privacy/', heading: 'Privacy policy' },
+  { path: './projects/casa-elena/', heading: 'Casa Elena' },
 ];
 const canonical = (path: string) => new URL(path, `${site}${base === '/' ? '/' : `${base}/`}`).href;
 
@@ -99,14 +100,14 @@ test('recruiter can review work and experience from home', async ({ page }) => {
   await page.getByRole('link', { name: 'Explore my work' }).click();
   await expect(page).toHaveURL(/#selected-work$/);
   const work = page.getByRole('region', { name: 'Selected work' });
-  await expect(work.getByRole('heading', { level: 3 })).toHaveText(['GC’s Farmhouse', 'AI Web Development Toolkit']);
+  await expect(work.getByRole('heading', { level: 3 })).toHaveText(['Casa Elena', 'GC’s Farmhouse', 'AI Web Development Toolkit']);
   await expect(work.getByRole('link', { name: 'Visit the live concept' })).toHaveAttribute('href', 'https://johnnydeep27.github.io/gcs-farmhouse-concept/');
   await expect(work.getByRole('img')).toHaveCount(2);
   await expect(work).toContainText('Property photography is AI-generated and illustrative.');
   await expect(work).toContainText('Delivery workflow');
   await expect(work.getByRole('link', { name: /GitHub Actions run/i })).toHaveCount(0);
   await expect(work.getByRole('table')).toHaveCount(0);
-  await expect(work.getByRole('link', { name: /read case study/i })).toHaveCount(2);
+  await expect(work.getByRole('link', { name: /read case study/i })).toHaveCount(3);
   await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', /\/contact\/$/);
   await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/johnnydeep27');
   const career = page.getByRole('region', { name: 'Career overview' });
@@ -122,7 +123,7 @@ test('project index links the approved case, omits review summaries, and credits
   await page.goto('./projects/');
   await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
   const detail = page.getByRole('link', { name: /read case study/i });
-  await expect(detail).toHaveCount(2);
+  await expect(detail).toHaveCount(3);
   const summaries = page.getByRole('region', { name: 'More projects' });
   await expect(summaries).toHaveCount(0);
   await detail.filter({ hasText: 'AI Web Development Toolkit' }).click();
@@ -136,6 +137,22 @@ test('project index links the approved case, omits review summaries, and credits
   await expect(page.getByRole('region', { name: 'Related case studies' })).toHaveCount(0);
   await page.getByRole('link', { name: 'All projects' }).click();
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+});
+
+test('Casa Elena is marked for owner review and shows only public portfolio material', async ({ page }) => {
+  await page.goto('./');
+  const project = page.locator('#casa-elena');
+  await expect(project).toContainText('In progress — Owner review');
+  await expect(project.getByRole('link')).toHaveCount(1);
+  await project.getByRole('link', { name: 'Read case study for Casa Elena' }).click();
+  await expect(page).toHaveURL(/\/projects\/casa-elena\/$/);
+  const article = page.getByRole('article');
+  await expect(article).toContainText('In progress — Owner review');
+  await expect(article).toContainText('Concept illustration');
+  await expect(article.locator('img, a[href^="https:"], a[href^="http:"], a[href^="//"]')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Technology and verification' }).click();
+  await expect(page).toHaveURL(/#technology-and-verification$/);
+  await expect(page.getByRole('heading', { name: 'Technology and verification' })).toBeInViewport();
 });
 
 test('featured Farmhouse case links the live concept and shows disclosed screenshots', async ({ page }) => {

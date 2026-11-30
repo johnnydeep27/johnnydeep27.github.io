@@ -14,6 +14,14 @@ The project collection validates the publication state against the file location
 
 The approved recruitment email appears in HTML and the résumé PDF. Both surfaces make it available to visitors and automated collectors. LinkedIn and GitHub identify the portfolio owner. The site uses static links and keeps recruitment handling in the owner’s chosen email client.
 
+## Analytics and consent
+
+Production HTML loads a first-party consent script. The footer explains Google Analytics, offers equal opt-in and decline controls, and lets visitors withdraw at any time. The Google tag loads after opt-in. The default noindex build has no active analytics script. In the local production candidate, intercept Google requests during browser tests to keep test traffic out of the real property.
+
+The site emits `resume_download` on download link activation, `project_click` on case study and project resource links, `github_click` and `linkedin_click` on profile links, `contact_click` on Contact navigation, and `email_click` on email links. Email delivery is outside the site, so there is no `contact_form_submit` event. Custom events send only the event name and, for project links, the public project slug. Tracked page URLs exclude query strings and fragments.
+
+For stream `G-P1312E2Z3W`, turn off Enhanced Measurement in GA4 and turn off Allow user-provided data capabilities in the Google tag settings. These settings keep automatic link collection and user-provided data detection outside the portfolio’s measurement scope. Confirm the property’s retention and sharing settings. After an authorized deployment, use Tag Assistant or DebugView to check consent and receipt in the real property. [Enhanced Measurement documentation](https://support.google.com/analytics/answer/9216061) · [Google tag settings](https://support.google.com/analytics/answer/12131703) · [Consent mode verification](https://developers.google.com/tag-platform/security/guides/consent-debugging)
+
 ## Build and verify locally
 
 Use Node 22.23.4 and the existing lockfile. Run the [local setup](../README.md#run-locally). The default build writes `dist/` and emits noindex. `RELEASE_MODE=production` with `SITE_URL=https://johnnydeep27.github.io` builds the local indexable candidate into `.review/production-dist/`. Serve either on loopback. The production candidate exercises the root host, sitemap, canonical URLs, social metadata and identity graph. Generated asset and report folders are ignored.

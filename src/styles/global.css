@@ -105,6 +105,13 @@ a:hover { text-decoration-thickness: 2px; }
 .site-header .site-nav li:last-child a { padding-inline: 0.8rem; border: 1px solid var(--rule); }
 .site-footer { border-block-start: 1px solid var(--rule); color: var(--muted); font-size: 0.875rem; }
 .footer-inner { min-block-size: 5rem; padding-block: var(--space-5); row-gap: var(--space-2); }
+.analytics-privacy { padding-block: var(--space-2) var(--space-4); border-block-start: 1px solid var(--rule); }
+.analytics-privacy summary { min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; color: var(--accent); font-weight: 650; }
+.privacy-copy { max-inline-size: var(--measure); }
+.privacy-copy p + p { margin-block-start: var(--space-3); }
+.privacy-copy fieldset { min-inline-size: 0; margin-block-start: var(--space-4); }
+.privacy-copy legend { margin-block-end: var(--space-2); font-weight: 650; }
+.privacy-copy button { margin: 0 var(--space-2) var(--space-2) 0; min-block-size: 2.75rem; cursor: pointer; }
 
 .graphite { --focus: var(--amber-light); background: var(--ink); color: var(--canvas); }
 .graphite :is(.lede, .section-heading p) { color: var(--dark-muted); }

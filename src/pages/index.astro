@@ -27,7 +27,7 @@ const reviewMetrics = loadLocalReviewMetrics();
         <p class="lede">Building, maintaining and optimizing production websites backed by <strong>12+ years</strong> of professional experience.</p>
         <div class="actions">
           <a class="button" href="#selected-work" tabindex="0">Explore my work</a>
-          <a class="text-action" href={sitePath(resumePdf)} download tabindex="0">Download résumé</a>
+          <a class="text-action" href={sitePath(resumePdf)} data-analytics-event="resume_download" download tabindex="0">Download résumé</a>
         </div>
       </div>
       <div class="hero-stack">
@@ -75,8 +75,8 @@ const reviewMetrics = loadLocalReviewMetrics();
       <div>
         <p>Email me about your team and what you need your next developer to own.</p>
         <div class="actions">
-          <a class="button" href={recruitmentMailto} tabindex="0">Email me</a>
-          <a class="text-action" href={profile.linkedin} tabindex="0">LinkedIn</a>
+          <a class="button" href={recruitmentMailto} data-analytics-event="email_click" tabindex="0">Email me</a>
+          <a class="text-action" href={profile.linkedin} data-analytics-event="linkedin_click" tabindex="0">LinkedIn</a>
           <a class="text-action" href={sitePath('resume/')} tabindex="0">View résumé</a>
         </div>
       </div>

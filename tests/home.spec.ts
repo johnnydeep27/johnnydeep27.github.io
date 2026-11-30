@@ -17,7 +17,7 @@ const pages = [
 const canonical = (path: string) => new URL(path, `${site}${base === '/' ? '/' : `${base}/`}`).href;
 
 for (const { path, heading } of pages) {
-  test(`${path} renders mode-appropriate metadata and no runtime scripts`, async ({ page }) => {
+  test(`${path} renders mode-appropriate metadata without third-party requests by default`, async ({ page }) => {
     const requests = new Set<string>();
     page.on('request', (request) => requests.add(new URL(request.url()).origin));
     await page.goto(path);
@@ -31,7 +31,9 @@ for (const { path, heading } of pages) {
     } else {
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     }
-    await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(0);
+    const scripts = page.locator('script:not([type="application/ld+json"])');
+    await expect(scripts).toHaveCount(production ? 1 : 0);
+    if (production) await expect(scripts).toHaveAttribute('src', '/analytics.js');
     if (production) {
       await expect(page.getByRole('contentinfo')).not.toContainText('Local portfolio');
     } else {

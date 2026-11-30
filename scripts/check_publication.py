@@ -21,7 +21,7 @@ PROJECT_SCREENSHOTS = {
 }
 STATIC = {
     "favicon.ico", "social-preview.png", "john-curbi-resume.pdf", "robots.txt",
-    "fonts/inter-OFL.txt", "fonts/manrope-OFL.txt", SEARCH_CONSOLE_FILE,
+    "fonts/inter-OFL.txt", "fonts/manrope-OFL.txt", "analytics.js", SEARCH_CONSOLE_FILE,
 }
 PDF_LINKS = {
     f"mailto:{EMAIL}", f"{ORIGIN}/", "https://github.com/johnnydeep27",
@@ -104,7 +104,8 @@ def validate_output(root, indexable):
         expected_robots = "index, follow" if indexable and route != "/404.html" else "noindex, follow"
         require(robots == [expected_robots], f"Incorrect robots metadata in {route}")
         for tag, attrs in doc.tags:
-            require(tag != "script" or attrs.get("type") == "application/ld+json", f"Unexpected script in {route}")
+            require(tag != "script" or attrs.get("type") == "application/ld+json"
+                    or attrs.get("src") == "/analytics.js", f"Unexpected script in {route}")
             if tag != "a":
                 continue
             href = attrs.get("href", "")

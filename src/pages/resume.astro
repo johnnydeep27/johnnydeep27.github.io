@@ -14,13 +14,13 @@ import '../styles/resume.css';
       <h1>{profile.name}</h1>
       <p class="hero-role">{profile.title}</p>
       <ul class="resume-profile" role="list">
-        <li><a href={recruitmentMailto} tabindex="0">{profile.recruitmentEmail}</a></li>
-        <li><a href={profile.linkedin} tabindex="0">{profile.linkedin.replace('https://www.', '').replace(/\/$/, '')}</a></li>
-        <li><a href={profile.github} tabindex="0">{profile.github.replace('https://', '')}</a></li>
+        <li><a href={recruitmentMailto} data-analytics-event="email_click" tabindex="0">{profile.recruitmentEmail}</a></li>
+        <li><a href={profile.linkedin} data-analytics-event="linkedin_click" tabindex="0">{profile.linkedin.replace('https://www.', '').replace(/\/$/, '')}</a></li>
+        <li><a href={profile.github} data-analytics-event="github_click" tabindex="0">{profile.github.replace('https://', '')}</a></li>
         <li><a href={profile.website} tabindex="0">{new URL(profile.website).hostname}</a></li>
       </ul>
       <p class="print-instructions">To print or save a PDF, choose Print in your browser. Select A4 or US Letter, then print or choose Save as PDF.</p>
-      <a class="button resume-download section-link" href={sitePath(resumePdf)} download tabindex="0">Download résumé (PDF, A4)</a>
+      <a class="button resume-download section-link" href={sitePath(resumePdf)} data-analytics-event="resume_download" download tabindex="0">Download résumé (PDF, A4)</a>
     </header>
     <section aria-labelledby="resume-summary">
       <h2 id="resume-summary">Professional summary</h2>

@@ -37,11 +37,11 @@ const { projects, headingLevel: Heading = 'h3', featured = false, reviewMetrics 
             </ul>
             <div class="actions project-actions">
               {data.detailStatus === 'case-study' && (
-                <a class="text-action" href={sitePath(`projects/${id}/`)} tabindex="0">
+                <a class="text-action" href={sitePath(`projects/${id}/`)} data-analytics-event="project_click" data-analytics-project={id} tabindex="0">
                   Read case study<span class="sr-only"> for {data.title}</span>
                 </a>
               )}
-              {live && <a class="text-action" href={live.url} tabindex="0">{live.label}</a>}
+              {live && <a class="text-action" href={live.url} data-analytics-event="project_click" data-analytics-project={id} tabindex="0">{live.label}</a>}
             </div>
           </div>
         </div>

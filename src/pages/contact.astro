@@ -10,7 +10,7 @@ import { sitePath } from '../lib/site-path';
       <h1 id="contact-title">Contact</h1>
       <p class="lede">I’m open to full-time WordPress and web development roles. Email me about the role, your team and what you need the new hire to own.</p>
       <div class="actions">
-        <a class="button" href={recruitmentMailto} tabindex="0">{profile.recruitmentEmail}</a>
+        <a class="button" href={recruitmentMailto} data-analytics-event="email_click" tabindex="0">{profile.recruitmentEmail}</a>
       </div>
     </div>
   </section>
@@ -18,9 +18,9 @@ import { sitePath } from '../lib/site-path';
     <h2 id="profiles-heading">Résumé and professional profiles</h2>
     <ul class="contact-links" role="list">
       <li><a class="text-action" href={sitePath('resume/')} tabindex="0">View HTML résumé</a></li>
-      <li><a class="text-action" href={sitePath(resumePdf)} download tabindex="0">Download résumé (PDF, A4)</a></li>
-      <li><a class="text-action" href={profile.linkedin} tabindex="0">Connect on LinkedIn</a></li>
-      <li><a class="text-action" href={profile.github} tabindex="0">View GitHub profile</a></li>
+      <li><a class="text-action" href={sitePath(resumePdf)} data-analytics-event="resume_download" download tabindex="0">Download résumé (PDF, A4)</a></li>
+      <li><a class="text-action" href={profile.linkedin} data-analytics-event="linkedin_click" tabindex="0">Connect on LinkedIn</a></li>
+      <li><a class="text-action" href={profile.github} data-analytics-event="github_click" tabindex="0">View GitHub profile</a></li>
     </ul>
   </section>
 </Base>

@@ -22,6 +22,8 @@ test('analytics requires consent, measures approved links and honors withdrawal'
   const settings = page.getByRole('dialog', { name: 'Cookie settings' });
   const footerSettings = page.getByRole('contentinfo').getByRole('link', { name: 'Cookie settings' });
   await expect(card).toBeVisible();
+  const entranceProperties = await card.evaluate((element) => getComputedStyle(element).transitionProperty.split(/,\s*/));
+  expect(entranceProperties).not.toContain('opacity');
   await expect(settings).toBeHidden();
   expect(googleRequests).toBe(0);
   expect(await commands()).toEqual([]);

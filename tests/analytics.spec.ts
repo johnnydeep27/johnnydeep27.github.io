@@ -150,3 +150,22 @@ test('the open preferences dialog has no automated axe violations', async ({ pag
     .analyze();
   expect(result.violations).toEqual([]);
 });
+
+test('withdrawal expires domain-scoped analytics cookies', async ({ page, context, baseURL }) => {
+  test.skip(getReleaseConfig().mode !== 'production', 'The noindex preview has no active analytics.');
+  const origin = 'https://portfolio.test';
+  await page.route(`${origin}/**`, async (route) => {
+    const url = new URL(route.request().url());
+    const response = await page.request.get(new URL(url.pathname + url.search, baseURL).href);
+    await route.fulfill({ response });
+  });
+  await page.route('https://www.googletagmanager.com/**', (route) => route.abort());
+  await page.goto(origin);
+  await page.getByRole('button', { name: 'Accept analytics' }).click();
+  const names = ['_ga', '_ga_P1312E2Z3W'];
+  await context.addCookies(names.map((name) => ({ name, value: 'test', domain: '.portfolio.test', path: '/' })));
+  expect((await context.cookies()).filter(({ domain }) => domain === '.portfolio.test')).toHaveLength(2);
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Cookie settings' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Turn analytics off' }).click();
+  expect((await context.cookies()).some(({ name }) => names.includes(name))).toBe(false);
+});

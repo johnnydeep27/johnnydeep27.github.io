@@ -78,8 +78,11 @@
     if (allowed) {
       enableAnalytics();
     } else {
-      document.cookie = '_ga=; Max-Age=0; Path=/';
-      document.cookie = `_ga_${measurementId.slice(2)}=; Max-Age=0; Path=/`;
+      for (const name of ['_ga', `_ga_${measurementId.slice(2)}`]) {
+        const expired = `${name}=; Max-Age=0; Path=/`;
+        document.cookie = expired;
+        document.cookie = `${expired}; Domain=${location.hostname}`;
+      }
     }
     const focusWasInCard = card.contains(document.activeElement);
     card.inert = Boolean(preference);

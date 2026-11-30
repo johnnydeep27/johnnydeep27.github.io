@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import interFont from '../assets/fonts/inter-latin.woff2?url';
 import manropeFont from '../assets/fonts/manrope-latin.woff2?url';
 import { getReleaseConfig } from '../../release.config.mjs';
@@ -79,28 +80,12 @@ const jsonLd = home && canonical && site ? JSON.stringify(homeStructuredData(sit
             {navigation.map(({ path, label }) => <li><a href={sitePath(path)} data-analytics-event={path === 'contact/' ? 'contact_click' : undefined} tabindex="0">{label}</a></li>)}
             <li><a href={profile.linkedin} data-analytics-event="linkedin_click" tabindex="0">LinkedIn</a></li>
             <li><a href={profile.github} data-analytics-event="github_click" tabindex="0">GitHub</a></li>
+            <li><a href={sitePath('privacy/')} tabindex="0">Privacy policy</a></li>
+            <li><a href={sitePath('privacy/#cookie-settings')} data-analytics-settings tabindex="0">Cookie settings</a></li>
           </ul>
         </nav>
       </div>
-      <details id="privacy" class="wrap analytics-privacy" data-analytics-privacy data-analytics-page={errorPage ? sitePath('404.html') : Astro.url.pathname}>
-        <summary tabindex="0">Privacy and analytics</summary>
-        <div class="privacy-copy">
-          <p>John Curbi uses optional Google Analytics 4 to understand page visits and which project, résumé and contact links people use. With your permission, Google processes usage data such as page paths, browser and device information, and approximate location. Analytics can store cookies in your browser. This site uses analytics for measurement and disables advertising personalization.</p>
-          <p>Analytics is off by default. This browser remembers your choice for up to 180 days. You can change it here at any time. Turning analytics off stops future collection on this site and removes its Analytics cookies. Read <a href="https://policies.google.com/technologies/partner-sites" tabindex="0">how Google uses data from sites that use its services</a>.</p>
-          <p>Email inquiries open in your own email app. With analytics on, this site measures the click. For privacy questions or requests about your data, <a href={`mailto:${profile.recruitmentEmail}`} data-analytics-event="email_click" tabindex="0">email John Curbi</a>.</p>
-          {mode === 'production' && (
-            <>
-              <fieldset data-analytics-controls hidden>
-                <legend>Allow optional analytics?</legend>
-                <button class="button" type="button" data-analytics-choice="allow">Allow analytics</button>
-                <button class="button" type="button" data-analytics-choice="deny">Keep analytics off</button>
-                <p role="status" data-analytics-status></p>
-              </fieldset>
-              <noscript><p>Analytics is off while JavaScript is disabled.</p></noscript>
-            </>
-          )}
-        </div>
-      </details>
     </footer>
+    {mode === 'production' && <AnalyticsConsent page={errorPage ? sitePath('404.html') : Astro.url.pathname} />}
   </body>
 </html>

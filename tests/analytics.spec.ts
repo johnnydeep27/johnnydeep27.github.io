@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { getReleaseConfig } from '../release.config.mjs';
 
 test('analytics requires consent, measures approved links and honors withdrawal', async ({ page, context }) => {
@@ -17,17 +18,27 @@ test('analytics requires consent, measures approved links and honors withdrawal'
   });
 
   await page.goto('./?private=example#selected-work');
-  const settings = page.locator('#privacy');
-  await expect(settings.getByRole('status')).toHaveText('Analytics is off.');
+  const card = page.getByRole('region', { name: 'Optional analytics' });
+  const settings = page.getByRole('dialog', { name: 'Cookie settings' });
+  const footerSettings = page.getByRole('contentinfo').getByRole('link', { name: 'Cookie settings' });
+  await expect(card).toBeVisible();
+  await expect(settings).toBeHidden();
   expect(googleRequests).toBe(0);
   expect(await commands()).toEqual([]);
-  await settings.getByRole('button', { name: 'Keep analytics off' }).click();
+  await card.getByRole('button', { name: 'Decline', exact: true }).click();
+  await expect(card).toBeHidden();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('portfolio-analytics-v1')!));
+  expect(saved.choice).toBe('deny');
+  expect(Math.abs(saved.expires - Date.now() - 180 * 86400000)).toBeLessThan(10000);
   await page.reload();
-  await expect(settings).not.toHaveAttribute('open', '');
+  await expect(card).toBeHidden();
   expect(googleRequests).toBe(0);
 
-  await settings.locator('summary').click();
-  await settings.getByRole('button', { name: 'Allow analytics' }).click();
+  await footerSettings.click();
+  await expect(settings.getByText('Analytics is off.')).toBeVisible();
+  await settings.getByRole('button', { name: 'Accept analytics' }).click();
+  await expect(settings).toBeHidden();
+  await expect(footerSettings).toBeFocused();
   await expect.poll(() => googleRequests).toBe(1);
   await expect.poll(async () => (await context.cookies()).some(({ name }) => name === '_ga')).toBe(true);
   const consent = await commands();
@@ -72,8 +83,11 @@ test('analytics requires consent, measures approved links and honors withdrawal'
     });
   }
 
+  await footerSettings.click();
+  await expect(settings.getByText('Analytics is on.')).toBeVisible();
   await settings.getByRole('button', { name: 'Turn analytics off' }).click();
-  await expect(settings.getByRole('status')).toHaveText('Analytics is off.');
+  await expect(page.getByRole('status')).toHaveText('Analytics is off.');
+  await expect(footerSettings).toBeFocused();
   expect(await page.evaluate(() => Reflect.get(window, 'ga-disable-G-P1312E2Z3W'))).toBe(true);
   expect((await context.cookies()).some(({ name }) => name.startsWith('_ga'))).toBe(false);
   await page.locator('a[data-analytics-event="email_click"]').first().click();
@@ -81,4 +95,58 @@ test('analytics requires consent, measures approved links and honors withdrawal'
   await page.reload();
   expect(googleRequests).toBe(1);
   expect(await commands()).toEqual([]);
+});
+
+test('consent card and preferences fit desktop and mobile with keyboard access', async ({ page, baseURL }) => {
+  test.skip(getReleaseConfig().mode !== 'production', 'The noindex preview has no active analytics.');
+  const thirdPartyRequests: string[] = [];
+  const origin = new URL(baseURL!).origin;
+  page.on('request', (request) => {
+    if (new URL(request.url()).origin !== origin) thirdPartyRequests.push(request.url());
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const card = page.getByRole('region', { name: 'Optional analytics' });
+  const preferences = card.getByRole('button', { name: 'Privacy preferences' });
+  const dialog = page.getByRole('dialog', { name: 'Cookie settings' });
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 320, height: 568 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    const box = (await card.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(viewport.height - box.y - box.height).toBeLessThanOrEqual(20);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    if (viewport.width === 1440) expect(box.x).toBeGreaterThan(viewport.width / 2);
+    else expect(box.width).toBeGreaterThan(viewport.width * 0.8);
+  }
+
+  await expect(card).toHaveCSS('position', 'fixed');
+  const transition = await card.evaluate((element) => parseFloat(getComputedStyle(element).transitionDuration));
+  expect(transition).toBeLessThanOrEqual(0.001);
+  await preferences.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Cookie settings' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Accept analytics' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(preferences).toBeFocused();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy policy' }).click();
+  await expect(page).toHaveURL(/\/privacy\/$/);
+  await expect(page.getByRole('heading', { name: 'What analytics measures' })).toBeVisible();
+  expect(thirdPartyRequests).toEqual([]);
+});
+
+test('the open preferences dialog has no automated axe violations', async ({ page }) => {
+  test.skip(getReleaseConfig().mode !== 'production', 'The noindex preview has no active analytics.');
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Privacy preferences' }).click();
+  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeVisible();
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(result.violations).toEqual([]);
 });

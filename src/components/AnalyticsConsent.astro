@@ -1,0 +1,35 @@
+---
+import { sitePath } from '../lib/site-path';
+
+interface Props { page: string }
+const { page } = Astro.props;
+---
+
+<div data-analytics-privacy data-analytics-page={page}>
+  <section class="consent-card" aria-labelledby="consent-title" data-analytics-card hidden>
+    <h2 id="consent-title">Optional analytics</h2>
+    <p>Allow Google Analytics to measure visits and link activity? You can change your choice anytime.</p>
+    <div class="consent-actions">
+      <button class="consent-choice" type="button" data-analytics-choice="allow" tabindex="0">Accept analytics</button>
+      <button class="consent-choice" type="button" data-analytics-choice="deny" tabindex="0">Decline</button>
+    </div>
+    <button class="consent-link" type="button" data-analytics-settings aria-haspopup="dialog" tabindex="0">Privacy preferences</button>
+  </section>
+
+  <dialog class="consent-dialog" aria-labelledby="cookie-dialog-title" data-analytics-dialog>
+    <div class="consent-dialog-header">
+      <h2 id="cookie-dialog-title" tabindex="-1">Cookie settings</h2>
+      <form method="dialog">
+        <button class="consent-link" type="submit" tabindex="0">Close</button>
+      </form>
+    </div>
+    <p>Optional analytics measures visits and link activity. Your choice is remembered for up to 180 days.</p>
+    <p class="consent-state" data-analytics-indicator>Analytics is off.</p>
+    <div class="consent-actions">
+      <button class="consent-choice" type="button" data-analytics-choice="allow" tabindex="0">Accept analytics</button>
+      <button class="consent-choice" type="button" data-analytics-choice="deny" tabindex="0">Decline</button>
+    </div>
+    <a class="consent-link" href={sitePath('privacy/')} tabindex="0">Privacy policy</a>
+  </dialog>
+  <p class="sr-only" role="status" data-analytics-status></p>
+</div>

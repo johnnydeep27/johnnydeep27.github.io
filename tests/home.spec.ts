@@ -13,6 +13,7 @@ const pages = [
   { path: './experience/', heading: 'Experience' },
   { path: './contact/', heading: 'Contact' },
   { path: './resume/', heading: 'John Curbi' },
+  { path: './privacy/', heading: 'Privacy policy' },
 ];
 const canonical = (path: string) => new URL(path, `${site}${base === '/' ? '/' : `${base}/`}`).href;
 

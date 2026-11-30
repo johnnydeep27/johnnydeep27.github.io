@@ -4,7 +4,7 @@ const { base, indexable, released } = getReleaseConfig();
 const origin = 'http://127.0.0.1:4322';
 const baseUrl = new URL(base.replace(/\/$/, '') + '/', origin);
 const paths = [
-  '', 'projects/', 'projects/ai-web-development-toolkit/', 'projects/gcs-farmhouse/', 'experience/', 'contact/', 'resume/',
+  '', 'projects/', 'projects/ai-web-development-toolkit/', 'projects/gcs-farmhouse/', 'experience/', 'contact/', 'resume/', 'privacy/',
 ];
 const scoreThreshold = { minScore: 0.95, aggregationMethod: 'median' };
 

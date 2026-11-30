@@ -105,13 +105,87 @@ a:hover { text-decoration-thickness: 2px; }
 .site-header .site-nav li:last-child a { padding-inline: 0.8rem; border: 1px solid var(--rule); }
 .site-footer { border-block-start: 1px solid var(--rule); color: var(--muted); font-size: 0.875rem; }
 .footer-inner { min-block-size: 5rem; padding-block: var(--space-5); row-gap: var(--space-2); }
-.analytics-privacy { padding-block: var(--space-2) var(--space-4); border-block-start: 1px solid var(--rule); }
-.analytics-privacy summary { min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; color: var(--accent); font-weight: 650; }
-.privacy-copy { max-inline-size: var(--measure); }
-.privacy-copy p + p { margin-block-start: var(--space-3); }
-.privacy-copy fieldset { min-inline-size: 0; margin-block-start: var(--space-4); }
-.privacy-copy legend { margin-block-end: var(--space-2); font-weight: 650; }
-.privacy-copy button { margin: 0 var(--space-2) var(--space-2) 0; min-block-size: 2.75rem; cursor: pointer; }
+.privacy-content { padding-block-start: 0; }
+.privacy-content section { max-inline-size: var(--measure); }
+.privacy-content section + section { margin-block-start: var(--space-6); }
+.privacy-content h2 { margin-block-end: var(--space-3); }
+.privacy-content p + p { margin-block-start: var(--space-3); }
+.privacy-content .text-action { margin-block-start: var(--space-2); }
+
+html:has(.consent-card:not([hidden])) { scroll-padding-block-end: calc(var(--consent-clearance, 0px) + env(safe-area-inset-bottom, 0px) + 1.5rem); }
+body:has(.consent-card:not([hidden])) { padding-block-end: calc(var(--consent-clearance, 0px) + env(safe-area-inset-bottom, 0px) + 1.5rem); }
+.consent-card, .consent-dialog {
+  padding: clamp(0.875rem, 3vw, 1.4rem);
+  border: 1px solid var(--rule);
+  border-block-start: 3px solid var(--accent);
+  border-radius: 0.35rem;
+  background: var(--canvas);
+  color: var(--ink);
+  box-shadow: 0 0.6rem 2rem #20212426;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-block-size: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2rem);
+}
+.consent-card {
+  position: fixed;
+  z-index: 10;
+  inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+  inline-size: min(24rem, calc(100% - 2rem));
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms ease, transform 180ms ease, display 180ms allow-discrete;
+}
+.consent-card[hidden] { display: none; opacity: 0; transform: translateY(0.5rem); pointer-events: none; }
+body:has(.consent-dialog[open]) .consent-card { opacity: 0; }
+@starting-style {
+  .consent-card:not([hidden]) { opacity: 0; transform: translateY(0.5rem); }
+}
+.consent-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(29rem, calc(100% - 2rem));
+  block-size: fit-content;
+}
+.consent-dialog::backdrop { background: #20212488; }
+.consent-dialog-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); }
+.consent-card h2, .consent-dialog h2 { font-size: 1.25rem; }
+.consent-card p, .consent-dialog p { margin-block-start: var(--space-2); color: var(--muted); }
+.consent-dialog .consent-state { color: var(--ink); font-weight: 650; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.consent-choice {
+  flex: 1 1 7.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.125rem;
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+.consent-choice:hover { background: var(--proof-surface); }
+.consent-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  cursor: pointer;
+}
+@media (max-width: 37.5rem) {
+  .consent-card {
+    inset-inline-start: max(0.75rem, env(safe-area-inset-left, 0px));
+    inset-inline-end: max(0.75rem, env(safe-area-inset-right, 0px));
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    inline-size: auto;
+  }
+}
+@media print {
+  body:has(.consent-card:not([hidden])) { padding-block-end: 0; }
+  .consent-card, .consent-dialog { display: none !important; }
+}
 
 .graphite { --focus: var(--amber-light); background: var(--ink); color: var(--canvas); }
 .graphite :is(.lede, .section-heading p) { color: var(--dark-muted); }

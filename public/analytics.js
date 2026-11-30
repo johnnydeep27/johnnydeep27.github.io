@@ -4,10 +4,12 @@
   const preferenceKey = 'portfolio-analytics-v1';
   const preferenceDays = 180;
   const privacy = document.querySelector('[data-analytics-privacy]');
-  const controls = privacy.querySelector('[data-analytics-controls]');
-  const status = controls.querySelector('[data-analytics-status]');
-  const allow = controls.querySelector('[data-analytics-choice="allow"]');
-  const deny = controls.querySelector('[data-analytics-choice="deny"]');
+  const card = privacy.querySelector('[data-analytics-card]');
+  const dialog = privacy.querySelector('[data-analytics-dialog]');
+  const dialogTitle = dialog.querySelector('h2');
+  const indicator = privacy.querySelector('[data-analytics-indicator]');
+  const status = privacy.querySelector('[data-analytics-status]');
+  const deny = dialog.querySelector('[data-analytics-choice="deny"]');
   const pageContext = {
     page_location: new URL(privacy.dataset.analyticsPage, location.origin).href,
     page_referrer: document.referrer ? new URL(document.referrer).origin : '',
@@ -17,6 +19,13 @@
   ]);
   let preference;
   let tagStarted = false;
+  let dialogOpener;
+  let lastPageFocus;
+
+  function restoreFocus(target) {
+    const fallback = lastPageFocus?.isConnected ? lastPageFocus : document.querySelector('main');
+    (target?.isConnected && !target.closest('[hidden], [inert]') ? target : fallback)?.focus({ preventScroll: true });
+  }
 
   function readPreference() {
     try {
@@ -72,10 +81,13 @@
       document.cookie = '_ga=; Max-Age=0; Path=/';
       document.cookie = `_ga_${measurementId.slice(2)}=; Max-Age=0; Path=/`;
     }
-    allow.setAttribute('aria-pressed', String(allowed));
-    deny.setAttribute('aria-pressed', String(preference?.choice === 'deny'));
-    deny.textContent = allowed ? 'Turn analytics off' : 'Keep analytics off';
-    status.textContent = allowed ? 'Analytics is on.' : 'Analytics is off.';
+    const focusWasInCard = card.contains(document.activeElement);
+    card.inert = Boolean(preference);
+    card.hidden = Boolean(preference);
+    deny.textContent = allowed ? 'Turn analytics off' : 'Decline';
+    indicator.textContent = allowed ? 'Analytics is on.' : 'Analytics is off.';
+    status.textContent = indicator.textContent;
+    if (focusWasInCard && card.hidden) restoreFocus();
   }
 
   function savePreference(choice) {
@@ -110,10 +122,40 @@
 
   preference = readPreference();
   applyPreference();
-  controls.hidden = false;
-  privacy.open = !preference || location.hash === '#privacy';
-  allow.addEventListener('click', () => savePreference('allow'));
-  deny.addEventListener('click', () => savePreference('deny'));
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--consent-clearance', `${card.offsetHeight}px`);
+  }).observe(card);
+  document.addEventListener('focusin', (event) => {
+    if (!(event.target instanceof HTMLElement) || privacy.contains(event.target)) return;
+    lastPageFocus = event.target;
+    if (card.hidden || event.target.id === 'main') return;
+    const target = event.target.getBoundingClientRect();
+    const overlay = card.getBoundingClientRect();
+    if (target.bottom > overlay.top && target.top < overlay.bottom &&
+        target.right > overlay.left && target.left < overlay.right) {
+      event.target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
+  });
+  for (const opener of document.querySelectorAll('[data-analytics-settings]')) {
+    opener.setAttribute('aria-haspopup', 'dialog');
+    opener.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialogOpener = opener;
+      dialog.showModal();
+      dialogTitle.focus();
+    });
+  }
+  dialog.addEventListener('close', () => {
+    restoreFocus(dialogOpener);
+    dialogOpener = undefined;
+  });
+  for (const button of privacy.querySelectorAll('[data-analytics-choice]')) {
+    button.addEventListener('click', () => {
+      savePreference(button.dataset.analyticsChoice);
+      if (dialog.open) dialog.close();
+    });
+  }
   window.addEventListener('storage', (event) => {
     if (event.key === preferenceKey || event.key === null) {
       preference = readPreference();

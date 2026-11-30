@@ -16,7 +16,7 @@ The approved recruitment email appears in HTML and the résumé PDF. Both surfac
 
 ## Analytics and consent
 
-Production HTML loads a first-party consent script. The footer explains Google Analytics, offers equal opt-in and decline controls, and lets visitors withdraw at any time. The Google tag loads after opt-in. The default noindex build has no active analytics script. In the local production candidate, intercept Google requests during browser tests to keep test traffic out of the real property.
+Production HTML loads a first-party consent script. The initial card offers equal opt-in and decline controls. The footer links to the privacy policy and a preferences dialog where visitors can withdraw at any time. The Google tag loads after opt-in. The default noindex build has no active analytics script. In the local production candidate, intercept Google requests during browser tests to keep test traffic out of the real property.
 
 The site emits `resume_download` on download link activation, `project_click` on case study and project resource links, `github_click` and `linkedin_click` on profile links, `contact_click` on Contact navigation, and `email_click` on email links. Email delivery is outside the site, so there is no `contact_form_submit` event. Link-specific event data consists of the event name and, for project links, the public project slug. The site sends an explicit page view and adds the same page context to each event. Page URLs exclude query strings and fragments. Referrers are reduced to their origins.
 

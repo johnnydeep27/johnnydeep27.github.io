@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { recruitmentMailto } from '../data/profile';
+import { sitePath } from '../lib/site-path';
+---
+
+<Base title="Privacy Policy | John Curbi" description="How John Curbi’s portfolio uses optional Google Analytics, stores cookie preferences and handles email inquiries.">
+  <div class="wrap page-intro">
+    <h1>Privacy policy</h1>
+    <p class="lede">John Curbi operates this portfolio. Analytics is optional and off by default.</p>
+  </div>
+  <div class="wrap section privacy-content">
+    <section aria-labelledby="analytics-heading">
+      <h2 id="analytics-heading">What analytics measures</h2>
+      <p>With your permission, Google Analytics 4 measures page visits and use of project, résumé, contact and profile links. Google processes information such as page paths, browser and device information, and approximate location. Analytics can store cookies in your browser.</p>
+      <p>The site excludes query strings and fragments from measured page URLs and omits email addresses and message contents from analytics events. Advertising personalization is disabled. Read <a href="https://policies.google.com/technologies/partner-sites" tabindex="0">how Google uses data from sites that use its services</a>.</p>
+    </section>
+    <section id="cookie-settings" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Cookie settings</h2>
+      <p>This browser remembers your choice for up to 180 days. You can change it anytime. Turning analytics off stops future collection on this site and removes its Analytics cookies.</p>
+      <a class="text-action" href={sitePath('privacy/#cookie-settings')} data-analytics-settings tabindex="0">Manage analytics preferences</a>
+      <noscript><p>Analytics is off while JavaScript is disabled.</p></noscript>
+    </section>
+    <section aria-labelledby="email-heading">
+      <h2 id="email-heading">Email and privacy requests</h2>
+      <p>Email links open in your own email app. If you allow analytics, the site measures the click. For privacy questions or requests about your data, <a href={recruitmentMailto} data-analytics-event="email_click" tabindex="0">email John Curbi</a>.</p>
+    </section>
+  </div>
+</Base>

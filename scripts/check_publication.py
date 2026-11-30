@@ -12,7 +12,7 @@ ORIGIN = "https://johnnydeep27.github.io"
 EMAIL = "john.curbi27@gmail.com"
 SEARCH_CONSOLE_FILE = "google3ac7c5a34d53e0ef.html"
 ROUTES = {
-    "/", "/contact/", "/experience/", "/resume/", "/projects/",
+    "/", "/contact/", "/experience/", "/resume/", "/projects/", "/privacy/",
     "/projects/ai-web-development-toolkit/", "/projects/gcs-farmhouse/", "/404.html",
 }
 PROJECT_SCREENSHOTS = {

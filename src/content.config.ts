@@ -31,6 +31,13 @@ const projects = defineCollection({
     reviewEvidence: z.literal('wordpress-performance').optional(),
     related: z.array(z.string()).default([]),
     links: z.array(publicLink.extend({ kind: z.literal('ci').optional() })).default([]),
+    screenshots: z.array(z.object({
+      path: z.string().regex(/^images\/projects\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/),
+      alt: z.string().min(1),
+      caption: z.string().min(1),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+    })).default([]),
     workflow: z.array(z.string().min(1)).default([]),
     sources: z.array(publicLink.extend({ description: z.string().min(1) })).default([]),
     evidence: z.object({

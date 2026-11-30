@@ -8,6 +8,7 @@ const pages = [
   { path: './', heading: 'John Curbi' },
   { path: './projects/', heading: 'Projects' },
   { path: './projects/ai-web-development-toolkit/', heading: 'AI Web Development Toolkit' },
+  { path: './projects/gcs-farmhouse/', heading: 'GC’s Farmhouse' },
   { path: './404.html', heading: 'Page not found' },
   { path: './experience/', heading: 'Experience' },
   { path: './contact/', heading: 'Contact' },
@@ -95,11 +96,12 @@ test('recruiter can review work and experience from home', async ({ page }) => {
   await page.getByRole('link', { name: 'View selected work' }).click();
   await expect(page).toHaveURL(/#selected-work$/);
   const work = page.getByRole('region', { name: 'Selected work' });
-  await expect(work.getByRole('heading', { level: 3 })).toHaveCount(1);
+  await expect(work.getByRole('heading', { level: 3 })).toHaveCount(2);
   await expect(work.getByRole('heading', { name: 'AI Web Development Toolkit' })).toBeVisible();
-  await expect(work.getByRole('link', { name: 'View passing GitHub Actions run' })).toBeVisible();
+  await expect(work.getByRole('heading', { name: 'GC’s Farmhouse' })).toBeVisible();
+  await expect(work.getByRole('link', { name: 'View passing GitHub Actions run' })).toHaveCount(2);
   await expect(work.getByRole('table')).toHaveCount(0);
-  await expect(work.getByRole('link', { name: /read case study/i })).toHaveCount(1);
+  await expect(work.getByRole('link', { name: /read case study/i })).toHaveCount(2);
   await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', /\/contact\/$/);
   await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/johnnydeep27');
   const career = page.getByRole('region', { name: 'Career overview' });
@@ -113,7 +115,7 @@ test('project index links the approved case, omits review summaries, and credits
   await page.goto('./projects/');
   await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
   const detail = page.getByRole('link', { name: /read case study/i });
-  await expect(detail).toHaveCount(1);
+  await expect(detail).toHaveCount(2);
   const summaries = page.getByRole('region', { name: 'More projects' });
   await expect(summaries).toHaveCount(0);
   await detail.filter({ hasText: 'AI Web Development Toolkit' }).click();
@@ -127,6 +129,26 @@ test('project index links the approved case, omits review summaries, and credits
   await expect(page.getByRole('region', { name: 'Related case studies' })).toHaveCount(0);
   await page.getByRole('link', { name: 'All projects' }).click();
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+});
+
+test('featured Farmhouse case links the live concept and shows disclosed screenshots', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Read case study for GC’s Farmhouse' }).click();
+  await expect(page).toHaveURL(/\/projects\/gcs-farmhouse\/$/);
+  await expect(page.getByRole('link', { name: 'Visit the live concept' })).toHaveAttribute(
+    'href', 'https://johnnydeep27.github.io/gcs-farmhouse-concept/',
+  );
+  await expect(page.getByRole('link', { name: 'View the GitHub repository' })).toHaveAttribute(
+    'href', 'https://github.com/johnnydeep27/gcs-farmhouse-concept',
+  );
+  const screenshots = page.getByRole('region', { name: 'Project screenshots' });
+  await expect(screenshots).toContainText('AI-generated');
+  const images = await screenshots.getByRole('img').all();
+  expect(images).toHaveLength(2);
+  for (const image of images) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  }
 });
 
 test('recruiter can reach approved contact, profiles and résumé from the homepage', async ({ page }) => {

@@ -13,7 +13,11 @@ EMAIL = "john.curbi27@gmail.com"
 SEARCH_CONSOLE_FILE = "google3ac7c5a34d53e0ef.html"
 ROUTES = {
     "/", "/contact/", "/experience/", "/resume/", "/projects/",
-    "/projects/ai-web-development-toolkit/", "/404.html",
+    "/projects/ai-web-development-toolkit/", "/projects/gcs-farmhouse/", "/404.html",
+}
+PROJECT_SCREENSHOTS = {
+    "images/projects/gcs-farmhouse/home-desktop.webp",
+    "images/projects/gcs-farmhouse/gallery-mobile.webp",
 }
 STATIC = {
     "favicon.ico", "social-preview.png", "john-curbi-resume.pdf", "robots.txt",
@@ -41,6 +45,9 @@ def require(condition, message):
 
 
 def validate_source():
+    approved_attachments = {"public/john-curbi-resume.pdf", "public/social-preview.png"} | {
+        f"public/{path}" for path in PROJECT_SCREENSHOTS
+    }
     paths = subprocess.check_output(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
     ).decode("utf-8").split("\0")
@@ -49,7 +56,7 @@ def validate_source():
         require(not path.startswith((".review/", "docs/phase-4a/", "docs/phase-4b-")),
                 f"Local review material is Git-visible: {path}")
         require(name.suffix.lower() not in {".pdf", ".docx", ".zip", ".webp", ".png", ".jpg", ".jpeg"}
-                or path in {"public/john-curbi-resume.pdf", "public/social-preview.png"},
+                or path in approved_attachments,
                 f"Unexpected publishable attachment: {path}")
         if path.startswith("src/content/projects/"):
             require(re.search(r"^publication: public\s*$", name.read_text(encoding="utf-8"), re.M),
@@ -82,7 +89,9 @@ def validate_output(root, indexable):
         pages[route] = Document(html)
     require(set(pages) == ROUTES, "Built HTML differs from the approved route inventory.")
     files = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
-    expected = STATIC | {"404.html"} | {f"{route.lstrip('/')}index.html" for route in ROUTES if route != "/404.html"}
+    expected = STATIC | PROJECT_SCREENSHOTS | {"404.html"} | {
+        f"{route.lstrip('/')}index.html" for route in ROUTES if route != "/404.html"
+    }
     if indexable:
         expected.add("sitemap.xml")
     require(expected <= files, "Missing required distributable assets.")

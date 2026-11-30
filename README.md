@@ -26,6 +26,7 @@ Read the URL printed by Astro. The default build is preview mode. Every preview 
 | `/` | Professional identity, availability, featured work, capabilities and the full-time recruitment action |
 | `/projects/` | Approved project index |
 | `/projects/ai-web-development-toolkit/` | Toolkit case study with versioned source and CI evidence |
+| `/projects/gcs-farmhouse/` | Independent hospitality website concept, screenshots and production verification |
 | `/experience/` | Employment history and technical skills |
 | `/contact/` | Approved email, profiles and résumé access |
 | `/resume/` | Printable résumé and A4 PDF download |

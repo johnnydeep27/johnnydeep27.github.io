@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { project, related } = Astro.props;
-const { title, summary, version, kind, context, links, evidence, sources, workflow, reviewEvidence } = project.data;
+const { title, summary, version, kind, context, links, screenshots, evidence, sources, workflow, reviewEvidence } = project.data;
 const metrics = reviewEvidence === 'wordpress-performance' ? loadLocalReviewMetrics() : undefined;
 const { Content, headings } = await render(project);
 const sections = headings.filter(({ depth }) => depth === 2);
@@ -51,6 +51,19 @@ const sections = headings.filter(({ depth }) => depth === 2);
             <p>{evidence.context}</p>
           </header>
           <EvidenceList items={evidence.items} />
+        </div>
+      </section>
+    )}
+    {screenshots.length > 0 && (
+      <section class="wrap section" aria-labelledby="case-screenshots-title">
+        <h2 id="case-screenshots-title">Project screenshots</h2>
+        <div class="case-screenshot-grid">
+          {screenshots.map(({ path, alt, caption, width, height }) => (
+            <figure>
+              <img src={sitePath(path)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+              <figcaption>{caption}</figcaption>
+            </figure>
+          ))}
         </div>
       </section>
     )}

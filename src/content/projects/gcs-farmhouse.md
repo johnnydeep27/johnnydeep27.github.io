@@ -1,7 +1,7 @@
 ---
 title: GC’s Farmhouse
 summary: An independent hospitality website concept with responsive property pages, a keyboard-accessible photo gallery and a sample inquiry that stays in the browser.
-order: 11
+order: 0
 featured: true
 kind: Independent website concept
 context: personal
@@ -20,15 +20,17 @@ platforms:
 links:
   - label: Visit the live concept
     url: https://johnnydeep27.github.io/gcs-farmhouse-concept/
+    kind: live
   - label: View the GitHub repository
     url: https://github.com/johnnydeep27/gcs-farmhouse-concept
   - label: View the production CI run
     url: https://github.com/johnnydeep27/gcs-farmhouse-concept/actions/runs/46344051115
     kind: ci
+screenshotCredit: Property photography is AI-generated and illustrative.
 screenshots:
   - path: images/projects/gcs-farmhouse/home-desktop.webp
     alt: Desktop homepage with the headline “A house for getting together” beside a farmhouse illustration.
-    caption: Desktop homepage. The farmhouse shown is an AI-generated illustration.
+    caption: Desktop homepage. Property photography is AI-generated and illustrative.
     width: 1280
     height: 800
   - path: images/projects/gcs-farmhouse/gallery-mobile.webp

@@ -1,9 +1,9 @@
 ---
-interface Props { steps: string[] }
-const { steps } = Astro.props;
+interface Props { steps: string[]; title?: string }
+const { steps, title = 'Illustrative update workflow' } = Astro.props;
 ---
 
 <figure class="workflow">
-  <figcaption class="proof-heading">Illustrative update workflow</figcaption>
+  <figcaption class="proof-heading">{title}</figcaption>
   <ol role="list">{steps.map((step) => <li>{step}</li>)}</ol>
 </figure>

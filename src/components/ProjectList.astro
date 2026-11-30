@@ -9,23 +9,25 @@ import { sitePath } from '../lib/site-path';
 interface Props {
   projects: readonly CollectionEntry<'projects'>[];
   headingLevel?: 'h2' | 'h3';
-  featuredEvidence?: boolean;
+  featured?: boolean;
   reviewMetrics?: ReturnType<typeof loadLocalReviewMetrics>;
 }
 
-const { projects, headingLevel: Heading = 'h3', featuredEvidence = false, reviewMetrics } = Astro.props;
+const { projects, headingLevel: Heading = 'h3', featured = false, reviewMetrics } = Astro.props;
 ---
 
 <ul class="project-list" role="list">
   {projects.map(({ id, data }) => {
-    const ci = data.links.find(({ kind }) => kind === 'ci');
-    const performance = data.reviewEvidence === 'wordpress-performance';
-    const hasEvidence = featuredEvidence && (Boolean(data.evidence) || data.workflow.length > 0 || performance);
+    const live = data.links.find(({ kind }) => kind === 'live');
+    const hasScreenshots = data.screenshots.length > 0;
+    const hasWorkflow = data.workflow.length > 0;
+    const performance = featured && data.reviewEvidence === 'wordpress-performance';
+    const hasVisual = hasScreenshots || hasWorkflow || performance;
     return (
-      <li id={id} class:list={['project-row', { 'project-row-featured': featuredEvidence }]}>
+      <li id={id} class:list={['project-row', { 'project-row-visual': hasVisual, 'project-row-screenshots': hasScreenshots }]}>
         <div class="project-overview">
           <div class="project-identity">
-            <p class="technical-label">{projectContexts[data.context]} · {data.version ?? data.kind}</p>
+            {!live && <p class="technical-label">{projectContexts[data.context]} · {data.version ?? data.kind}</p>}
             <Heading>{data.title}</Heading>
           </div>
           <div class="project-description">
@@ -33,27 +35,29 @@ const { projects, headingLevel: Heading = 'h3', featuredEvidence = false, review
             <ul class="platform-list" role="list">
               {data.platforms.map((platform) => <li>{platform}</li>)}
             </ul>
-            {data.detailStatus === 'case-study' && (
-              <a class="text-action" href={sitePath(`projects/${id}/`)} tabindex="0">
-                Read case study<span class="sr-only"> for {data.title}</span>
-              </a>
-            )}
+            <div class="actions project-actions">
+              {data.detailStatus === 'case-study' && (
+                <a class="text-action" href={sitePath(`projects/${id}/`)} tabindex="0">
+                  Read case study<span class="sr-only"> for {data.title}</span>
+                </a>
+              )}
+              {live && <a class="text-action" href={live.url} tabindex="0">{live.label}</a>}
+            </div>
           </div>
         </div>
-        {hasEvidence && (
+        {hasScreenshots && (
+          <figure class="project-media">
+            <div class="project-media-images">
+              {data.screenshots.slice(0, 2).map(({ path, alt, width, height }) => (
+                <img src={sitePath(path)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+              ))}
+            </div>
+            {data.screenshotCredit && <figcaption>{data.screenshotCredit}</figcaption>}
+          </figure>
+        )}
+        {(hasWorkflow || performance) && (
           <div class="project-proof">
-            {data.evidence && (
-              <>
-                <p class="proof-heading">{data.evidence.title}</p>
-                <dl class="release-facts">
-                  {data.evidence.items.slice(0, 2).map(({ value, label }) => (
-                    <div><dt>{label}</dt><dd>{value}</dd></div>
-                  ))}
-                </dl>
-                {ci && <a class="text-action" href={ci.url} tabindex="0">View passing GitHub Actions run</a>}
-              </>
-            )}
-            {data.workflow.length > 0 && <UpdateWorkflow steps={data.workflow} />}
+            {hasWorkflow && <UpdateWorkflow steps={data.workflow} title={data.workflowTitle} />}
             {performance && (reviewMetrics ? (
               <PerformanceTable metrics={reviewMetrics} />
             ) : (

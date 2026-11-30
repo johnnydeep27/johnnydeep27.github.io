@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { getReleaseConfig } from '../release.config.mjs';
 
-const { mode, site, indexable, released, base } = getReleaseConfig();
+const { mode, site, indexable, base } = getReleaseConfig();
 const production = mode === 'production';
 const pages = [
-  { path: './', heading: 'John Curbi' },
+  { path: './', heading: 'Senior WordPress & Web Developer' },
   { path: './projects/', heading: 'Projects' },
   { path: './projects/ai-web-development-toolkit/', heading: 'AI Web Development Toolkit' },
   { path: './projects/gcs-farmhouse/', heading: 'GC’s Farmhouse' },
@@ -32,10 +32,10 @@ for (const { path, heading } of pages) {
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     }
     await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(0);
-    if (released) {
+    if (production) {
       await expect(page.getByRole('contentinfo')).not.toContainText('Local portfolio');
     } else {
-      await expect(page.getByRole('contentinfo')).toContainText(production ? 'Local portfolio release candidate' : 'Local portfolio preview');
+      await expect(page.getByRole('contentinfo')).toContainText('Local portfolio preview');
     }
     expect([...requests]).toEqual([new URL(page.url()).origin]);
   });
@@ -93,19 +93,23 @@ test('recruiter can review work and experience from home', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('Senior WordPress & Web Developer', { exact: true })).toBeVisible();
   await expect(page.getByText('Open to full-time roles', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'View selected work' }).click();
+  await page.getByRole('link', { name: 'Explore my work' }).click();
   await expect(page).toHaveURL(/#selected-work$/);
   const work = page.getByRole('region', { name: 'Selected work' });
-  await expect(work.getByRole('heading', { level: 3 })).toHaveCount(2);
-  await expect(work.getByRole('heading', { name: 'AI Web Development Toolkit' })).toBeVisible();
-  await expect(work.getByRole('heading', { name: 'GC’s Farmhouse' })).toBeVisible();
-  await expect(work.getByRole('link', { name: 'View passing GitHub Actions run' })).toHaveCount(2);
+  await expect(work.getByRole('heading', { level: 3 })).toHaveText(['GC’s Farmhouse', 'AI Web Development Toolkit']);
+  await expect(work.getByRole('link', { name: 'Visit the live concept' })).toHaveAttribute('href', 'https://johnnydeep27.github.io/gcs-farmhouse-concept/');
+  await expect(work.getByRole('img')).toHaveCount(2);
+  await expect(work).toContainText('Property photography is AI-generated and illustrative.');
+  await expect(work).toContainText('Delivery workflow');
+  await expect(work.getByRole('link', { name: /GitHub Actions run/i })).toHaveCount(0);
   await expect(work.getByRole('table')).toHaveCount(0);
   await expect(work.getByRole('link', { name: /read case study/i })).toHaveCount(2);
   await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', /\/contact\/$/);
   await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/johnnydeep27');
   const career = page.getByRole('region', { name: 'Career overview' });
   await expect(career.getByRole('heading', { level: 3 })).toHaveCount(2);
+  const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
+  await expect(homeSections).toHaveText(['Selected work', 'Career overview', 'Technical capabilities', 'Let’s talk about your next hire.']);
   await career.getByRole('link', { name: 'View employment history' }).click();
   await expect(page).toHaveURL(/\/experience\/$/);
   await expect(page.getByRole('heading', { name: 'First Oceanic Property Management Inc.' })).toBeVisible();
@@ -120,8 +124,8 @@ test('project index links the approved case, omits review summaries, and credits
   await expect(summaries).toHaveCount(0);
   await detail.filter({ hasText: 'AI Web Development Toolkit' }).click();
   await expect(page).toHaveURL(/\/projects\/ai-web-development-toolkit\/$/);
-  await expect(page.getByRole('link', { name: 'View the tagged source' })).toHaveAttribute('href', /tree\/v1\.0\.0$/);
-  await expect(page.getByRole('link', { name: 'View the passing GitHub Actions run' })).toHaveAttribute('href', /actions\/runs\/46164916330$/);
+  await expect(page.getByRole('link', { name: 'View the tagged source' })).toHaveAttribute('href', /tree\/v1\.1\.0$/);
+  await expect(page.getByRole('link', { name: 'View the passing GitHub Actions run' })).toHaveAttribute('href', /actions\/runs\/46350448484$/);
   const onThisPage = page.getByRole('navigation', { name: 'On this page' });
   await onThisPage.getByRole('link', { name: 'Verification and limits' }).click();
   await expect(page).toHaveURL(/#verification-and-limits$/);
@@ -145,6 +149,9 @@ test('featured Farmhouse case links the live concept and shows disclosed screens
   await expect(screenshots).toContainText('AI-generated');
   const images = await screenshots.getByRole('img').all();
   expect(images).toHaveLength(2);
+  await expect(images[0]).toHaveAttribute('loading', 'eager');
+  await expect(images[0]).toHaveAttribute('fetchpriority', 'high');
+  await expect(images[1]).toHaveAttribute('loading', 'lazy');
   for (const image of images) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
@@ -153,9 +160,14 @@ test('featured Farmhouse case links the live concept and shows disclosed screens
 
 test('recruiter can reach approved contact, profiles and résumé from the homepage', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Contact me about a full-time role' }).click();
+  const recruitment = page.getByRole('region', { name: 'Let’s talk about your next hire.' });
+  await expect(recruitment.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:john.curbi27@gmail.com');
+  await expect(recruitment.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/john-curbi-244327109/');
+  await expect(page.getByRole('link', { name: 'Download résumé', exact: true })).toHaveAttribute('download', '');
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' }).click();
   await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('link', { name: 'Email John Curbi' })).toHaveAttribute('href', 'mailto:john.curbi27@gmail.com');
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'john.curbi27@gmail.com', exact: true })).toHaveAttribute('href', 'mailto:john.curbi27@gmail.com');
   await expect(page.getByRole('link', { name: 'Connect on LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/john-curbi-244327109/');
   await expect(page.getByRole('link', { name: 'View GitHub profile' })).toHaveAttribute('href', 'https://github.com/johnnydeep27');
   await page.getByRole('link', { name: 'View HTML résumé' }).click();
@@ -229,7 +241,7 @@ test('provides the skip link first and shows an unobscured focus ring', async ({
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'View selected work' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Explore my work' })).toBeFocused();
 });
 
 test('focus follows navigation and content order in both directions', async ({ page }) => {
@@ -267,7 +279,7 @@ test('200% text collapses content grids and keeps the skip link visible', async 
     const oneColumn = (selector: string) => getComputedStyle(document.querySelector(selector)!).gridTemplateColumns.split(' ').length === 1;
     return {
       fits: rect.top >= ring && rect.left >= ring && rect.bottom + ring <= innerHeight && rect.right + ring <= innerWidth,
-      workStacks: oneColumn('.project-row-featured'),
+      workStacks: oneColumn('.selected-work .project-row'),
       capabilitiesStack: oneColumn('.capability-list'),
     };
   });
@@ -308,7 +320,7 @@ for (const width of [320, 390, 768, 1280, 1440]) {
         }));
         expect(sizes.viewport).toBe(width);
         expect(sizes.content).toBeLessThanOrEqual(width);
-        const action = page.getByRole('link', { name: path === './' ? 'View selected work' : 'View the tagged source' });
+        const action = page.getByRole('link', { name: path === './' ? 'Explore my work' : 'View the tagged source' });
         expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       });
     }

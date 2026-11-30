@@ -1,6 +1,6 @@
 # John Curbi portfolio
 
-Portfolio for John Curbi, Senior WordPress & Web Developer. Astro builds static HTML from typed content and shared professional data. Tailwind CSS and custom design tokens provide the editorial styling. Playwright, axe and Lighthouse verify the built pages. The foundation is [AI Web Development Toolkit v1.0.0](https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.0.0), commit `af291135b07edb235fd56d8b812bf23b9edfa97e`. See the [release runbook and QA record](docs/release.md).
+Portfolio for John Curbi, Senior WordPress & Web Developer. Astro builds static HTML from typed content and shared professional data. Tailwind CSS and custom design tokens provide the editorial styling. Playwright, axe and Lighthouse verify the built pages. Release preparation follows [AI Web Development Toolkit v1.1.0](https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.1.0), commit `d028b9223307c05e2eca64f3885de2a36dc2213d`. See the [release runbook and QA record](docs/release.md).
 
 ## Run locally
 

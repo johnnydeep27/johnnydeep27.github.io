@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { project, related } = Astro.props;
-const { title, summary, version, kind, context, links, screenshots, evidence, sources, workflow, reviewEvidence } = project.data;
+const { title, summary, version, kind, context, links, screenshots, evidence, sources, workflow, workflowTitle, reviewEvidence } = project.data;
 const metrics = reviewEvidence === 'wordpress-performance' ? loadLocalReviewMetrics() : undefined;
 const { Content, headings } = await render(project);
 const sections = headings.filter(({ depth }) => depth === 2);
@@ -43,24 +43,21 @@ const sections = headings.filter(({ depth }) => depth === 2);
         </div>
       )}
     </header>
-    {evidence && (
-      <section class="scope-band" aria-labelledby="case-evidence-title">
-        <div class="wrap scope-inner">
-          <header class="section-heading">
-            <h2 id="case-evidence-title">{evidence.title}</h2>
-            <p>{evidence.context}</p>
-          </header>
-          <EvidenceList items={evidence.items} />
-        </div>
-      </section>
-    )}
     {screenshots.length > 0 && (
-      <section class="wrap section" aria-labelledby="case-screenshots-title">
+      <section class="wrap section case-gallery" aria-labelledby="case-screenshots-title">
         <h2 id="case-screenshots-title">Project screenshots</h2>
         <div class="case-screenshot-grid">
-          {screenshots.map(({ path, alt, caption, width, height }) => (
-            <figure>
-              <img src={sitePath(path)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+          {screenshots.map(({ path, alt, caption, width, height }, index) => (
+            <figure class:list={{ 'case-portrait': height > width }}>
+              <img
+                src={sitePath(path)}
+                alt={alt}
+                width={width}
+                height={height}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : undefined}
+                decoding={index === 0 ? undefined : 'async'}
+              />
               <figcaption>{caption}</figcaption>
             </figure>
           ))}
@@ -71,7 +68,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
       <div class="wrap case-intro-evidence">
         <div class="project-proof">
           {metrics && <PerformanceTable metrics={metrics} />}
-          {workflow.length > 0 && <UpdateWorkflow steps={workflow} />}
+          {workflow.length > 0 && <UpdateWorkflow steps={workflow} title={workflowTitle} />}
         </div>
       </div>
     )}
@@ -82,6 +79,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
             <h2 id="case-nav-title">On this page</h2>
             <ul role="list">
               {sections.map(({ slug, text }) => <li><a href={`#${slug}`} tabindex="0">{text}</a></li>)}
+              {evidence && <li><a href="#case-evidence-title" tabindex="0">{evidence.title}</a></li>}
             </ul>
           </nav>
         )}
@@ -100,6 +98,17 @@ const sections = headings.filter(({ depth }) => depth === 2);
         )}
       </div>
     </div>
+    {evidence && (
+      <section class="graphite scope-band" aria-labelledby="case-evidence-title">
+        <div class="wrap scope-inner">
+          <header class="section-heading">
+            <h2 id="case-evidence-title">{evidence.title}</h2>
+            <p>{evidence.context}</p>
+          </header>
+          <EvidenceList items={evidence.items} />
+        </div>
+      </section>
+    )}
     {related.length > 0 && (
       <section class="wrap section section-rule case-related" aria-labelledby="related-title">
         <h2 id="related-title">Related case studies</h2>

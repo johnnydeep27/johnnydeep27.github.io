@@ -12,26 +12,33 @@ platforms:
   - Playwright
   - GitHub Actions
 detailStatus: case-study
-version: v1.0.0
+version: v1.1.0
 links:
   - label: View the tagged source
-    url: https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.0.0
+    url: https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.1.0
   - label: View the passing GitHub Actions run
-    url: https://github.com/johnnydeep27/ai-web-development-toolkit/actions/runs/46164916330
+    url: https://github.com/johnnydeep27/ai-web-development-toolkit/actions/runs/46350448484
     kind: ci
 sources:
   - label: templates/astro-starter/
-    url: https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.0.0/templates/astro-starter
+    url: https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.1.0/templates/astro-starter
     description: Static site, browser tests and Lighthouse configuration.
   - label: standards/
-    url: https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.0.0/standards
+    url: https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.1.0/standards
     description: Design, accessibility, performance, security and search requirements.
   - label: workflows/delivery.md
-    url: https://github.com/johnnydeep27/ai-web-development-toolkit/blob/v1.0.0/workflows/delivery.md
+    url: https://github.com/johnnydeep27/ai-web-development-toolkit/blob/v1.1.0/workflows/delivery.md
     description: The sequence from a verified brief to release and case-study documentation.
+workflowTitle: Delivery workflow
+workflow:
+  - Verify the brief and choose a project level
+  - Approve a responsive design
+  - Build with the pinned Astro starter
+  - Verify with Playwright, axe and Lighthouse
+  - Release with approval and document the work
 evidence:
   title: Release verification
-  context: The v1.0.0 starter was checked on Windows with Node 22.23.4.
+  context: The v1.1.0 starter was checked on Windows with Node 22.23.4.
   items:
     - value: "76"
       label: Passed browser tests
@@ -48,6 +55,8 @@ Each new site needs a way to check keyboard access, reflow, indexing and perform
 ## My contribution
 
 I organized the repository around a static Astro starter, standards and checklists, test scripts and GitHub Actions. I documented how to select a skill for a specific task and record what a check actually covered. AI-assisted workflows are one part of the toolkit. The same review and test requirements apply to their output.
+
+Version 1.1.0 scales verification across three levels, from static portfolios to CMS integrations and apps that handle sensitive data. It moves Linux browser checks earlier and retains CI diagnostics when a check fails.
 
 ## Engineering decisions
 

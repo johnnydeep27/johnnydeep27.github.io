@@ -6,6 +6,7 @@ const baseUrl = new URL(base.replace(/\/$/, '') + '/', origin);
 const paths = [
   '', 'projects/', 'projects/ai-web-development-toolkit/', 'projects/gcs-farmhouse/', 'experience/', 'contact/', 'resume/',
 ];
+const scoreThreshold = { minScore: 0.95, aggregationMethod: 'median' };
 
 module.exports = {
   ci: {
@@ -17,10 +18,10 @@ module.exports = {
     },
     assert: {
       assertions: {
-        'categories:performance': [released ? 'error' : 'warn', { minScore: 0.95 }],
-        'categories:accessibility': ['error', { minScore: 0.95 }],
-        'categories:best-practices': [released ? 'error' : 'warn', { minScore: 0.95 }],
-        ...(indexable ? { 'categories:seo': ['error', { minScore: 0.95 }] } : {}),
+        'categories:performance': [released ? 'error' : 'warn', scoreThreshold],
+        'categories:accessibility': ['error', scoreThreshold],
+        'categories:best-practices': [released ? 'error' : 'warn', scoreThreshold],
+        ...(indexable ? { 'categories:seo': ['error', scoreThreshold] } : {}),
       },
     },
     upload: { target: 'filesystem', outputDir: './.lighthouseci/reports' },

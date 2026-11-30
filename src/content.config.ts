@@ -19,7 +19,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string().min(1),
     summary: z.string().min(1),
-    order: z.number().int().positive(),
+    order: z.number().int().nonnegative(),
     featured: z.boolean().default(false),
     kind: z.string().min(1),
     context: z.enum(['personal', 'employer', 'agency']),
@@ -30,7 +30,7 @@ const projects = defineCollection({
     version: z.string().optional(),
     reviewEvidence: z.literal('wordpress-performance').optional(),
     related: z.array(z.string()).default([]),
-    links: z.array(publicLink.extend({ kind: z.literal('ci').optional() })).default([]),
+    links: z.array(publicLink.extend({ kind: z.enum(['ci', 'live']).optional() })).default([]),
     screenshots: z.array(z.object({
       path: z.string().regex(/^images\/projects\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/),
       alt: z.string().min(1),
@@ -38,7 +38,9 @@ const projects = defineCollection({
       width: z.number().int().positive(),
       height: z.number().int().positive(),
     })).default([]),
+    screenshotCredit: z.string().min(1).optional(),
     workflow: z.array(z.string().min(1)).default([]),
+    workflowTitle: z.string().min(1).optional(),
     sources: z.array(publicLink.extend({ description: z.string().min(1) })).default([]),
     evidence: z.object({
       title: z.string().min(1),

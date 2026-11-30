@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { title, description, current, home, errorPage } = Astro.props;
-const { mode, indexable, released } = getReleaseConfig();
+const { mode, indexable } = getReleaseConfig();
 const site = Astro.site;
 const canonical = mode === 'production' && !errorPage && site
   ? new URL(Astro.url.pathname.replace(/\/?$/, '/'), site).href : undefined;
@@ -71,7 +71,7 @@ const jsonLd = home && canonical && site ? JSON.stringify(homeStructuredData(sit
       <div class="wrap footer-inner">
         <div>
           <p>{profile.name} <span>·</span> {profile.title}</p>
-          {!released && <p>Local portfolio {mode === 'production' ? 'release candidate' : 'preview'}</p>}
+          {mode === 'preview' && <p>Local portfolio preview</p>}
         </div>
         <nav aria-label="Footer">
           <ul class="site-nav" role="list">

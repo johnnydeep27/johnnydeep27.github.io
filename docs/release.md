@@ -1,6 +1,6 @@
 # Portfolio release runbook
 
-The portfolio uses static Astro output, a typed project collection, shared professional data and native browser interactions. The engineering baseline is AI Web Development Toolkit v1.0.0 at `af291135b07edb235fd56d8b812bf23b9edfa97e`. The original toolkit stays separate. The palette, type and layouts follow the approved editorial design. [Toolkit release](https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.0.0)
+The portfolio uses static Astro output, a typed project collection, shared professional data and native browser interactions. Local release preparation follows the Level 1 workflow in AI Web Development Toolkit v1.1.0 at `d028b9223307c05e2eca64f3885de2a36dc2213d`. The original toolkit stays separate. The palette, type and layouts follow the approved Graphite & Amber editorial design. [Toolkit release](https://github.com/johnnydeep27/ai-web-development-toolkit/tree/v1.1.0)
 
 ## Publication states
 

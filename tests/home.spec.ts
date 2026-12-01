@@ -48,7 +48,32 @@ for (const { path, heading } of pages) {
   });
 
   test(`${path} has no automated axe violations`, async ({ page }) => {
+    const inquiry = path === './project-inquiry/';
+    if (inquiry) await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(path);
+    if (inquiry) {
+      const opacity = await page.locator('[data-inquiry-panel]:visible').evaluate((panel: HTMLElement) => {
+        // Replay the CSS entrance while paused so axe can inspect its first frame.
+        panel.style.animationName = 'none';
+        getComputedStyle(panel).animationName;
+        panel.style.animationPlayState = 'paused';
+        panel.style.animationFillMode = 'both';
+        panel.style.removeProperty('animation-name');
+        const [entrance] = panel.getAnimations();
+        if (!entrance?.effect) throw new Error('The inquiry panel entrance animation was not found.');
+        const { activeDuration } = entrance.effect.getComputedTiming();
+        if (typeof activeDuration !== 'number' || activeDuration <= 0 || !Number.isFinite(activeDuration)) {
+          throw new Error('The inquiry entrance must have a finite duration.');
+        }
+        const samples = [0, activeDuration / 2, activeDuration].map((time) => {
+          entrance.currentTime = time;
+          return getComputedStyle(panel).opacity;
+        });
+        entrance.currentTime = 0;
+        return samples;
+      });
+      expect(opacity).toEqual(['1', '1', '1']);
+    }
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();

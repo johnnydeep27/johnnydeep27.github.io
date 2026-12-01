@@ -191,6 +191,6 @@
   .inquiry-field > :is(input, select, textarea) { transition: border-color 140ms ease-out; }
   [data-inquiry-panel]:not([hidden]) { animation: inquiry-panel-in 180ms ease-out; }
   @keyframes inquiry-panel-in {
-    from { opacity: 0.75; transform: translateY(0.2rem); }
+    from { transform: translateY(0.2rem); }
   }
 }

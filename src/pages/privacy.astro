@@ -2,9 +2,12 @@
 import Base from '../layouts/Base.astro';
 import { recruitmentMailto } from '../data/profile';
 import { sitePath } from '../lib/site-path';
+import { getReleaseConfig } from '../../release.config.mjs';
+
+const { target, inquiryOrigin } = getReleaseConfig();
 ---
 
-<Base title="Privacy Policy | John Curbi" description="How John Curbi’s portfolio uses optional Google Analytics, stores cookie preferences and handles email inquiries.">
+<Base title="Privacy Policy | John Curbi" description="How John Curbi’s portfolio handles project inquiries, spam verification, email and optional Google Analytics.">
   <div class="wrap page-intro">
     <h1>Privacy policy</h1>
     <p class="lede">John Curbi operates this portfolio. Analytics is optional and off by default.</p>
@@ -14,10 +17,19 @@ import { sitePath } from '../lib/site-path';
       <h2 id="analytics-heading">What analytics measures</h2>
       <p>With your permission, Google Analytics 4 measures page visits and use of project, résumé, contact and profile links. Google processes information such as page paths, browser and device information, and approximate location. Analytics can store cookies in your browser.</p>
       <p>The site excludes query strings and fragments from measured page URLs and omits email addresses and message contents from analytics events. Advertising personalization is disabled. Read <a href="https://policies.google.com/technologies/partner-sites" tabindex="0">how Google uses data from sites that use its services</a>.</p>
+      <p>If you allow analytics, the site also measures when you start a project inquiry and when Web3Forms confirms a submission. These events carry page information and omit all form answers. You can use the questionnaire with analytics off.</p>
+    </section>
+    <section id="project-inquiry-privacy" aria-labelledby="inquiry-privacy-heading">
+      <h2 id="inquiry-privacy-heading">Project inquiries</h2>
+      <p>John Curbi uses your business, project and contact details to assess the inquiry, scope the work and reply. Your browser holds the answers on the form while you complete it. The portfolio does not save them in browser storage.</p>
+      <p>When you select Send inquiry, the form sends your answers and verification token to Web3Forms over HTTPS. Web3Forms processes and stores the submission and sends a notification email containing your answers to John’s inbox. Web3Forms also processes your IP address when you submit an inquiry and may include it in the notification email.</p>
+      <p>Web3Forms is configured to retain inquiry submissions for three months. John keeps notification emails in Gmail and manually deletes unsuccessful inquiries after six months. If an inquiry becomes a client engagement, John keeps the related records as needed to deliver the work and meet recordkeeping obligations. You can contact John about retention or to request deletion. Read the <a href="https://web3forms.com/privacy" tabindex="0">Web3Forms privacy policy</a>.</p>
+      <p>Web3Forms requires hCaptcha verification and uses its Advanced Spam Filter at the Basic protection level. When you start verification, hCaptcha processes technical and interaction data, such as your IP address and browser information, to detect abuse. It may use cookies or similar technologies for verification. Read the <a href="https://www.hcaptcha.com/privacy" tabindex="0">hCaptcha privacy policy</a>.</p>
     </section>
     <section id="cookie-settings" aria-labelledby="settings-heading">
       <h2 id="settings-heading">Cookie settings</h2>
       <p>This browser remembers your choice for up to 180 days. You can change it anytime. Turning analytics off stops future collection on this site and removes its Analytics cookies.</p>
+      {(target === 'netlify' || inquiryOrigin) && <p>The portfolio and the inquiry form use separate web addresses. This browser stores your analytics choice separately for each site.</p>}
       <a class="text-action" href={sitePath('privacy/#cookie-settings')} data-analytics-settings tabindex="0">Manage analytics preferences</a>
       <noscript><p>Analytics is off while JavaScript is disabled.</p></noscript>
     </section>

@@ -106,13 +106,18 @@
     applyPreference();
   }
 
-  function trackLink(event) {
-    if (preference?.choice !== 'allow' || event.defaultPrevented) return;
+  function analyticsAllowed() {
+    if (preference?.choice !== 'allow') return false;
     if (preference.expires <= Date.now()) {
       preference = undefined;
       applyPreference();
-      return;
+      return false;
     }
+    return true;
+  }
+
+  function trackLink(event) {
+    if (event.defaultPrevented || !analyticsAllowed()) return;
     const link = event.target instanceof Element && event.target.closest('a[data-analytics-event]');
     if (!link || !eventNames.has(link.dataset.analyticsEvent)) return;
     const projectId = link.dataset.analyticsProject;
@@ -169,4 +174,11 @@
   document.addEventListener('auxclick', (event) => {
     if (event.button === 1) trackLink(event);
   });
+  if (document.querySelector('[data-inquiry-app]')) {
+    for (const name of ['project_inquiry_start', 'project_inquiry_submit_success']) {
+      document.addEventListener(name, () => {
+        if (analyticsAllowed()) gtag('event', name, { send_to: measurementId, ...pageContext });
+      });
+    }
+  }
 })();

@@ -33,6 +33,7 @@ jobs:
       SITE_BASE: /
       PORTFOLIO_RELEASE_AUTHORIZED: 'true'
       PORTFOLIO_ENABLE_INDEXING: ${{ inputs.enable_indexing }}
+      PORTFOLIO_INQUIRY_ORIGIN: ${{ vars.PORTFOLIO_INQUIRY_ORIGIN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,7 +46,7 @@ jobs:
       - run: npm run check
       - run: npm run audit:deps
       - run: npm run build
-      - run: python3 -B scripts/check_publication.py --output dist --indexing "$PORTFOLIO_ENABLE_INDEXING"
+      - run: python3 -B scripts/check_publication.py --output dist --target pages --indexing "$PORTFOLIO_ENABLE_INDEXING"
       - run: python3 -B scripts/check_secrets.py
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
       - run: npm run test:preview

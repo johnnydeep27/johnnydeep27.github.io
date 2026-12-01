@@ -20,11 +20,13 @@ Production HTML loads a first-party consent script. The initial card offers equa
 
 The site emits `resume_download` on download link activation, `project_click` on case study and project resource links, `github_click` and `linkedin_click` on profile links, `contact_click` on Contact navigation, and `email_click` on email links. Email delivery is outside the site, so there is no `contact_form_submit` event. Link-specific event data consists of the event name and, for project links, the public project slug. The site sends an explicit page view and adds the same page context to each event. Page URLs exclude query strings and fragments. Referrers are reduced to their origins.
 
+The project inquiry emits `project_inquiry_start` on the first answer and `project_inquiry_submit_success` after API confirmation. The same opt-in governs both events and their only contextual parameters are the existing page location and referrer. The form works with analytics declined.
+
 For stream `G-P1312E2Z3W`, turn off Enhanced Measurement in GA4 and turn off Allow user-provided data capabilities in the Google tag settings. These settings keep automatic link collection and user-provided data detection outside the portfolio’s measurement scope. Confirm the property’s retention and sharing settings. After an authorized deployment, use Tag Assistant or DebugView to check consent and receipt in the real property. [Enhanced Measurement documentation](https://support.google.com/analytics/answer/9216061) · [Google tag settings](https://support.google.com/analytics/answer/12131703) · [Consent mode verification](https://developers.google.com/tag-platform/security/guides/consent-debugging)
 
 ## Build and verify locally
 
-Use Node 22.23.4 and the existing lockfile. Run the [local setup](../README.md#run-locally). The default build writes `dist/` and emits noindex. `RELEASE_MODE=production` with `SITE_URL=https://johnnydeep27.github.io` builds the local indexable candidate into `.review/production-dist/`. Serve either on loopback. The production candidate exercises the root host, sitemap, canonical URLs, social metadata and identity graph. Generated asset and report folders are ignored.
+Use Node 22.23.4 and the existing lockfile. Run the [local setup](../README.md#run-locally). The default build writes the noindex portfolio and inquiry preview to `dist/`. Set `RELEASE_MODE=production`, `PORTFOLIO_TARGET=pages` and `SITE_URL=https://johnnydeep27.github.io` for the local Pages candidate at `.review/production-dist/`. Serve either on loopback. The Pages candidate exercises the root host, sitemap, canonical URLs, social metadata and identity graph. Generated asset and report folders are ignored.
 
 ```powershell
 npm.cmd ci
@@ -38,14 +40,15 @@ npm.cmd run audit:deps
 git diff --check
 
 $env:RELEASE_MODE = 'production'
+$env:PORTFOLIO_TARGET = 'pages'
 $env:SITE_URL = 'https://johnnydeep27.github.io'
 try {
   npm.cmd run build
-  python -B scripts/check_publication.py --output .review/production-dist --indexing true
+  python -B scripts/check_publication.py --output .review/production-dist --target pages --indexing true
   npm.cmd run test:preview
   npm.cmd run audit:lh
 } finally {
-  Remove-Item Env:RELEASE_MODE,Env:SITE_URL
+  Remove-Item Env:RELEASE_MODE,Env:PORTFOLIO_TARGET,Env:SITE_URL
 }
 ```
 
@@ -69,7 +72,7 @@ Proposed commands for a later authorized release
 
 ```sh
 python -B scripts/check_publication.py
-git add --dry-run -- .github .gitignore .node-version AGENTS.md README.md astro.config.mjs docs lighthouserc.cjs package-lock.json package.json playwright.config.ts public release.config.mjs scripts src tests tsconfig.json
+git add --dry-run -- .github .gitignore .node-version AGENTS.md README.md astro.config.mjs deploy docs lighthouserc.cjs netlify.toml package-lock.json package.json playwright.config.ts public release.config.mjs scripts src tests tsconfig.json
 git diff --cached --name-only
 ```
 
@@ -82,6 +85,59 @@ gh workflow run pages-release.yml --ref main -f authorize_release=true -f enable
 Record the released revision, indexing setting and successful deployment run. If a release needs rollback, restore the last approved revision on `main` through a reviewed revert, rerun the workflow with the prior authorized indexing setting, and verify the live result.
 
 For the initial v1.0.0 release, the rollback is to unpublish the current deployment. With admin or maintainer access, open Settings → Pages and choose **Unpublish site** from the menu beside the live site URL. Check the production URL to confirm the deployment is unavailable. To restore service, dispatch the workflow from a reviewed revision with the approved indexing setting. Unpublishing leaves repository contents and configuration in place. [GitHub Pages unpublishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site)
+
+## GitHub Pages and Netlify inquiry releases
+
+GitHub Pages serves the existing professional portfolio. Its release build excludes the inquiry route, bundle and sitemap entry. Contact shows the secondary CTA once the approved Netlify hostname is configured. Netlify serves the frozen inquiry form, privacy policy and shared assets. The Netlify root redirects to the inquiry. The portfolio navigation returns to GitHub Pages, and the inquiry’s privacy and cookie controls stay on Netlify. Both sites use the same consent script and remember choices separately by origin. The Netlify inquiry and privacy pages use noindex.
+
+### Netlify project settings
+
+After release authorization, check the connected Netlify Free project against these settings. Importing a repository as a new project can trigger a deployment, so defer the final import action until approval if a project is still needed. [Netlify import documentation](https://docs.netlify.com/deploy/create-deploys/)
+
+| Setting | Value |
+| --- | --- |
+| Git provider and repository | GitHub, `johnnydeep27/johnnydeep27.github.io` |
+| Production branch | `main` |
+| Base and package directories | Repository root. Leave the UI fields blank. |
+| Build command | `npm run build` |
+| Publish directory | `.review/netlify-dist` |
+| Build environment | `NODE_VERSION=22.23.4`, `RELEASE_MODE=production`, `PORTFOLIO_TARGET=netlify`, all in `netlify.toml` |
+| Branch deploys and Deploy Previews | Disable both for this project. |
+
+The configuration requires no dashboard environment variables or adapter. Keep `SITE_URL` unset on Netlify. The existing Web3Forms public access key and consent-gated GA4 configuration stay in the shared source. Web3Forms remains the form processor.
+
+The `ignore = "true"` setting stops Git-triggered builds. For an explicitly authorized update, create a build hook for `main` in the project’s Continuous deployment settings. Trigger it once on the approved revision and keep its URL private. Netlify build hooks bypass the ignore command. Leave builds stopped while awaiting approval if the connected project is already configured. [Netlify ignore-build behavior](https://docs.netlify.com/build/configure-builds/ignore-builds/) · [Stop or activate builds](https://docs.netlify.com/build/configure-builds/stop-or-activate-builds/)
+
+After the approved Netlify deployment is verified, set the GitHub repository Actions variable `PORTFOLIO_INQUIRY_ORIGIN` to the confirmed `https://<site>.netlify.app` origin, without a path or trailing slash. The existing manual Pages workflow reads that value. An unset variable leaves the CTA hidden. A published Pages rollback can clear the variable and rebuild, or restore the previous approved artifact through the existing workflow.
+
+### Local verification
+
+Use Node 22.23.4 and the existing lockfile. In separate PowerShell sessions, run the following equivalents of each build. The Pages candidate is indexable for metadata checking and stays inside the ignored review directory.
+
+```powershell
+$env:RELEASE_MODE = 'production'
+$env:PORTFOLIO_TARGET = 'netlify'
+npm.cmd run build
+python -B scripts/check_publication.py --output .review/netlify-dist --target netlify
+npm.cmd run test:preview -- tests/project-inquiry.spec.ts
+```
+
+```powershell
+$env:RELEASE_MODE = 'production'
+$env:PORTFOLIO_TARGET = 'pages'
+$env:SITE_URL = 'https://johnnydeep27.github.io'
+npm.cmd run build
+python -B scripts/check_publication.py --output .review/production-dist --target pages --indexing true
+npm.cmd run test:preview -- tests/home.spec.ts --grep 'Pages contact|robots and sitemap'
+```
+
+The Netlify browser tests apply the configured CSP to local documents and mock Web3Forms, hCaptcha and GA4. Before turning on the Pages CTA, check the real Netlify hostname, HTTPS response headers, root redirect, CAPTCHA loading and independent consent. Web3Forms may apply separate restrictions to free hostnames. Authorize any further real submission separately. [Netlify headers](https://docs.netlify.com/manage/routing/headers/) · [Web3Forms troubleshooting](https://docs.web3forms.com/getting-started/troubleshooting)
+
+### Inquiry records and processor settings
+
+- The project inquiry UI is approved and frozen for v1.0. The owner verified localhost email delivery, readable answers, correct Reply-To and passing SPF, DKIM and DMARC. Keep submission emails, submitted personal information and exports outside the repository. Record only the verification outcome. Any further real submission requires separate owner authorization. Automated tests intercept the API and CAPTCHA.
+- The owner confirmed hCaptcha is enabled and saved on Web3Forms Free, Advanced Spam Filter is enabled, and the protection level is Basic. Web3Forms retains submissions for three months. The owner manually deletes unsuccessful inquiries from Gmail after six months and keeps accepted client records as needed. The privacy policy discloses these periods and IP address processing. [Web3Forms hCaptcha setup](https://docs.web3forms.com/getting-started/customizations/spam-protection/hcaptcha)
+- Before release, verify the real CAPTCHA with keyboard, assistive technology and a physical mobile device. Check host response headers and any CSP against hCaptcha, Web3Forms and the existing consent-gated Google tag. If rollback is necessary, restore the previous verified portfolio artifact to remove the form and its contact link.
 
 ## Manual checks
 

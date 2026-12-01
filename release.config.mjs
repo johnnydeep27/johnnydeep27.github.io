@@ -1,3 +1,5 @@
+export const portfolioOrigin = 'https://johnnydeep27.github.io';
+
 export function getReleaseConfig(env = process.env) {
   const mode = env.RELEASE_MODE ?? 'preview';
   if (mode !== 'preview' && mode !== 'production') {
@@ -29,16 +31,28 @@ export function getReleaseConfig(env = process.env) {
   }
   const released = mode === 'production' && env.GITHUB_ACTIONS === 'true'
     && env.GITHUB_EVENT_NAME === 'workflow_dispatch' && env.PORTFOLIO_RELEASE_AUTHORIZED === 'true';
-  if (mode === 'production' && (site !== 'https://johnnydeep27.github.io' || base !== '/'
-    || (env.CI && !released))) {
+  const target = env.PORTFOLIO_TARGET ?? (mode === 'production' ? 'pages' : 'portfolio');
+  if (!['portfolio', 'pages', 'netlify'].includes(target) ||
+      (released && target !== 'pages') || (target !== 'portfolio' && mode !== 'production')) {
+    throw new Error('Invalid portfolio release target.');
+  }
+  const netlify = target === 'netlify';
+  if (mode === 'production' && (base !== '/' ||
+      (netlify ? site !== undefined : site !== portfolioOrigin || (env.CI && !released)))) {
     throw new Error('Production requires the approved portfolio origin and root base. CI requires an authorized manual release.');
   }
   if (released && !['true', 'false'].includes(env.PORTFOLIO_ENABLE_INDEXING)) {
     throw new Error('An authorized release must explicitly select its indexing setting.');
   }
 
-  const indexable = mode === 'production' && (!released || env.PORTFOLIO_ENABLE_INDEXING === 'true');
-  const outDir = mode === 'production' && !released ? './.review/production-dist'
+  const inquiryOrigin = env.PORTFOLIO_INQUIRY_ORIGIN || undefined;
+  if (inquiryOrigin && (target !== 'pages' || !/^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.netlify\.app$/.test(inquiryOrigin))) {
+    throw new Error('PORTFOLIO_INQUIRY_ORIGIN must be the confirmed https://<site>.netlify.app origin for GitHub Pages.');
+  }
+  const indexable = mode === 'production' && !netlify && (!released || env.PORTFOLIO_ENABLE_INDEXING === 'true');
+  const outDir = netlify ? './.review/netlify-dist'
+    : mode === 'production' && !released ? './.review/production-dist'
     : localReview ? './.review/local-preview-dist' : './dist';
-  return { mode, site, outDir, localReview, indexable, released, base: base === '/' ? '/' : base.replace(/\/$/, '') };
+  return { mode, target, site, outDir, localReview, indexable, released, inquiryOrigin, localInquiry: target !== 'pages',
+    base: base === '/' ? '/' : base.replace(/\/$/, '') };
 }

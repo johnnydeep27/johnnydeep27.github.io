@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { getReleaseConfig } from '../release.config.mjs';
 
-const { mode, site, indexable, base } = getReleaseConfig();
+const { mode, site, indexable, base, localInquiry, inquiryOrigin } = getReleaseConfig();
 const production = mode === 'production';
 const pages = [
   { path: './', heading: 'Senior WordPress & Web Developer' },
@@ -12,6 +12,7 @@ const pages = [
   { path: './404.html', heading: 'Page not found' },
   { path: './experience/', heading: 'Experience' },
   { path: './contact/', heading: 'Contact' },
+  ...(localInquiry ? [{ path: './project-inquiry/', heading: 'Project inquiry' }] : []),
   { path: './resume/', heading: 'John Curbi' },
   { path: './privacy/', heading: 'Privacy policy' },
   { path: './projects/casa-elena/', heading: 'Casa Elena' },
@@ -34,8 +35,10 @@ for (const { path, heading } of pages) {
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     }
     const scripts = page.locator('script:not([type="application/ld+json"])');
-    await expect(scripts).toHaveCount(production ? 1 : 0);
-    if (production) await expect(scripts).toHaveAttribute('src', '/analytics.js');
+    const inquiry = path === './project-inquiry/';
+    await expect(scripts).toHaveCount(Number(production) + Number(inquiry));
+    if (production) await expect(scripts.and(page.locator('[src="/analytics.js"]'))).toHaveCount(1);
+    if (inquiry) await expect(scripts.and(page.locator('[type="module"]'))).toHaveAttribute('src', /\/_astro\/project-inquiry\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/);
     if (production) {
       await expect(page.getByRole('contentinfo')).not.toContainText('Local portfolio');
     } else {
@@ -75,6 +78,15 @@ test('robots and sitemap agree with the release mode and implemented routes', as
   const missing = await request.get('./missing-portfolio-page/');
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain('Page not found');
+});
+
+test('Pages contact keeps inquiry traffic off GitHub Pages', async ({ page, request }) => {
+  test.skip(localInquiry, 'This check applies to the GitHub Pages artifact.');
+  expect((await request.get('./project-inquiry/')).status()).toBe(404);
+  await page.goto('./contact/');
+  const inquiry = page.getByRole('link', { name: 'Start a project inquiry' });
+  if (inquiryOrigin) await expect(inquiry).toHaveAttribute('href', new URL('/project-inquiry/', inquiryOrigin).href);
+  else await expect(inquiry).toHaveCount(0);
 });
 
 test('home structured data uses the approved identity and profile', async ({ page }) => {

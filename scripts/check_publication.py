@@ -12,9 +12,10 @@ ORIGIN = "https://johnnydeep27.github.io"
 EMAIL = "john.curbi27@gmail.com"
 SEARCH_CONSOLE_FILE = "google3ac7c5a34d53e0ef.html"
 ROUTES = {
-    "/", "/contact/", "/experience/", "/resume/", "/projects/", "/privacy/",
+    "/", "/contact/", "/experience/", "/resume/", "/projects/", "/privacy/", "/project-inquiry/",
     "/projects/ai-web-development-toolkit/", "/projects/casa-elena/", "/projects/gcs-farmhouse/", "/404.html",
 }
+INQUIRY_SCRIPT = re.compile(r"_astro/project-inquiry\.astro_astro_type_script_index_0_lang\.[A-Za-z0-9_-]+\.js")
 PROJECT_SCREENSHOTS = {
     "images/projects/gcs-farmhouse/home-desktop.webp",
     "images/projects/gcs-farmhouse/gallery-mobile.webp",
@@ -55,7 +56,8 @@ def validate_source():
         name = Path(path)
         require(not path.startswith((".review/", "docs/phase-4a/", "docs/phase-4b-")),
                 f"Local review material is Git-visible: {path}")
-        require(name.suffix.lower() not in {".pdf", ".docx", ".zip", ".webp", ".png", ".jpg", ".jpeg"}
+        require(name.suffix.lower() not in {".pdf", ".docx", ".zip", ".webp", ".png", ".jpg", ".jpeg",
+                                           ".eml", ".msg", ".mbox", ".pst", ".csv", ".xlsx"}
                 or path in approved_attachments,
                 f"Unexpected publishable attachment: {path}")
         if path.startswith("src/content/projects/"):
@@ -74,7 +76,7 @@ def validate_pdf(path):
             "The résumé contains missing or unapproved link targets.")
 
 
-def validate_output(root, indexable):
+def validate_output(root, indexable, target):
     pages = {}
     for path in root.rglob("*.html"):
         relative = path.relative_to(root).as_posix()
@@ -87,54 +89,81 @@ def validate_output(root, indexable):
         require("Historical mobile measurements" not in html and 'class="performance-table"' not in html,
                 f"Pending comparison in {route}")
         pages[route] = Document(html)
-    require(set(pages) == ROUTES, "Built HTML differs from the approved route inventory.")
+    routes = ROUTES
+    if target == "pages":
+        routes = ROUTES - {"/project-inquiry/"}
+    elif target == "netlify":
+        routes = {"/", "/privacy/", "/project-inquiry/"}
+    require(set(pages) == routes, "Built HTML differs from the approved route inventory.")
     files = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
-    expected = STATIC | PROJECT_SCREENSHOTS | {"404.html"} | {
-        f"{route.lstrip('/')}index.html" for route in ROUTES if route != "/404.html"
-    }
+    static = STATIC | PROJECT_SCREENSHOTS | {"404.html"}
+    if target == "netlify":
+        require(not indexable, "The Netlify inquiry artifact uses noindex.")
+        static = {"favicon.ico", "robots.txt", "analytics.js", "fonts/inter-OFL.txt", "fonts/manrope-OFL.txt"}
+    expected = static | {f"{route.lstrip('/')}index.html" for route in routes if route != "/404.html"}
     if indexable:
         expected.add("sitemap.xml")
+    inquiry_script = None
+    if "/project-inquiry/" in pages:
+        inquiry_scripts = [attrs.get("src", "").lstrip("/") for tag, attrs in pages["/project-inquiry/"].tags
+                           if tag == "script" and attrs.get("type") == "module"]
+        require(len(inquiry_scripts) == 1 and INQUIRY_SCRIPT.fullmatch(inquiry_scripts[0]),
+                "Expected one bundled project inquiry module.")
+        inquiry_script = "/" + inquiry_scripts[0]
+        expected.add(inquiry_scripts[0])
     require(expected <= files, "Missing required distributable assets.")
-    require((root / SEARCH_CONSOLE_FILE).read_bytes() == f"google-site-verification: {SEARCH_CONSOLE_FILE}".encode("ascii"),
-            "Search Console verification file differs from the supplied content.")
+    if target != "netlify":
+        require((root / SEARCH_CONSOLE_FILE).read_bytes() == f"google-site-verification: {SEARCH_CONSOLE_FILE}".encode("ascii"),
+                "Search Console verification file differs from the supplied content.")
     require(all(re.fullmatch(r"_astro/[A-Za-z0-9_.-]+\.(?:css|woff2)", extra) for extra in files - expected),
             "Unexpected file in the distributable artifact.")
     for route, doc in pages.items():
         robots = [a.get("content") for tag, a in doc.tags if tag == "meta" and a.get("name") == "robots"]
         expected_robots = "index, follow" if indexable and route != "/404.html" else "noindex, follow"
-        require(robots == [expected_robots], f"Incorrect robots metadata in {route}")
+        if target == "netlify" and route == "/":
+            require(any(tag == "meta" and attrs.get("http-equiv") == "refresh" and
+                        attrs.get("content") == "0;url=/project-inquiry/" for tag, attrs in doc.tags),
+                    "Netlify root must redirect to the inquiry.")
+        else:
+            require(robots == [expected_robots], f"Incorrect robots metadata in {route}")
         for tag, attrs in doc.tags:
             require(tag != "script" or attrs.get("type") == "application/ld+json"
-                    or attrs.get("src") == "/analytics.js", f"Unexpected script in {route}")
+                    or attrs.get("src") == "/analytics.js"
+                    or (route == "/project-inquiry/" and attrs.get("type") == "module"
+                        and inquiry_script and attrs.get("src") == inquiry_script), f"Unexpected script in {route}")
+            if tag == "link" and attrs.get("rel") in {"icon", "stylesheet", "preload"}:
+                require(attrs.get("href", "").lstrip("/") in files, f"Missing asset in {route}")
             if tag != "a":
                 continue
             href = attrs.get("href", "")
             require(not href.startswith("mailto:") or href == f"mailto:{EMAIL}", f"Unapproved mail link in {route}")
             if not href or urlsplit(href).scheme:
                 continue
-            target = urlsplit(urljoin(route, href))
-            require(target.path in pages or target.path.lstrip("/") in files, f"Broken local link in {route}")
-            if target.fragment:
-                require(target.path in pages and any(a.get("id") == target.fragment for _, a in pages[target.path].tags),
+            destination = urlsplit(urljoin(route, href))
+            require(destination.path in pages or destination.path.lstrip("/") in files, f"Broken local link in {route}")
+            if destination.fragment:
+                require(destination.path in pages and any(a.get("id") == destination.fragment for _, a in pages[destination.path].tags),
                         f"Broken local anchor in {route}")
     robots = (root / "robots.txt").read_text(encoding="utf-8")
     require(("Sitemap:" in robots) == indexable and "Disallow: /" not in robots, "Incorrect robots.txt.")
     if indexable:
         xml = ElementTree.parse(root / "sitemap.xml")
         locations = [node.text for node in xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-        require(len(locations) == len(ROUTES) - 1 and set(locations) == {ORIGIN + r for r in ROUTES - {"/404.html"}},
+        require(len(locations) == len(routes) - 1 and set(locations) == {ORIGIN + r for r in routes - {"/404.html"}},
                 "Sitemap URLs differ from the approved indexable routes.")
-    validate_pdf(root / "john-curbi-resume.pdf")
+    if target != "netlify":
+        validate_pdf(root / "john-curbi-resume.pdf")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
     parser.add_argument("--indexing", choices=("true", "false"), default="false")
+    parser.add_argument("--target", choices=("portfolio", "pages", "netlify"), default="portfolio")
     args = parser.parse_args()
     validate_source()
     if args.output:
-        validate_output(args.output, args.indexing == "true")
+        validate_output(args.output, args.indexing == "true", args.target)
     print("Publication checks passed.")
 
 

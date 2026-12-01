@@ -1,10 +1,11 @@
 const { getReleaseConfig } = require('./release.config.mjs');
 
-const { base, indexable, released } = getReleaseConfig();
+const { base, indexable, released, localInquiry } = getReleaseConfig();
 const origin = 'http://127.0.0.1:4322';
 const baseUrl = new URL(base.replace(/\/$/, '') + '/', origin);
 const paths = [
   '', 'projects/', 'projects/ai-web-development-toolkit/', 'projects/casa-elena/', 'projects/gcs-farmhouse/', 'experience/', 'contact/', 'resume/', 'privacy/',
+  ...(localInquiry ? ['project-inquiry/'] : []),
 ];
 const scoreThreshold = { minScore: 0.95, aggregationMethod: 'median' };
 

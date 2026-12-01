@@ -1,0 +1,55 @@
+---
+import type { InquiryField } from '../data/project-inquiry';
+
+interface Props { field: InquiryField }
+const { field } = Astro.props;
+const { id, label, type = 'text', required, options, hint, placeholder, autocomplete, when } = field;
+const help = `${hint || type === 'link-list' ? `${id}-hint ` : ''}${id}-error`;
+const fieldLabel = required ? 'Required' : 'Optional';
+const attributes = {
+  id,
+  required,
+  autocomplete,
+  disabled: Boolean(when),
+  'aria-describedby': help,
+};
+const wrapper = {
+  'data-field': id,
+  'data-label': label,
+  'data-kind': type,
+  'data-when': when ? JSON.stringify(when) : undefined,
+  hidden: Boolean(when),
+};
+---
+
+{type === 'radio' || type === 'checkbox' ? (
+  <fieldset class="inquiry-field inquiry-field-wide" {...wrapper} aria-describedby={help}>
+    <legend>{label} <span class="inquiry-marker">{fieldLabel}</span></legend>
+    {hint && <p class="inquiry-hint" id={`${id}-hint`}>{hint}</p>}
+    <div class="inquiry-options">
+      {options?.map((option, index) => (
+        <label class="inquiry-option">
+          <input type={type} name={id} value={option} id={`${id}-${index}`} required={type === 'radio' && required} disabled={Boolean(when)} aria-describedby={help} />
+          <span>{option}</span>
+        </label>
+      ))}
+    </div>
+    <p class="inquiry-error" id={`${id}-error`} hidden></p>
+  </fieldset>
+) : (
+  <div class:list={['inquiry-field', { 'inquiry-field-wide': type === 'textarea' || type === 'link-list' }]} {...wrapper}>
+    <label for={id}>{label} <span class="inquiry-marker">{fieldLabel}</span></label>
+    {(hint || type === 'link-list') && <p class="inquiry-hint" id={`${id}-hint`}>{type === 'link-list' && 'One link per line, starting with https:// or http://. '}{hint}</p>}
+    {type === 'select' ? (
+      <select {...attributes}>
+        <option value="">{placeholder ?? 'Choose an option'}</option>
+        {options?.map((option) => <option>{option}</option>)}
+      </select>
+    ) : type === 'textarea' || type === 'link-list' ? (
+      <textarea {...attributes} placeholder={placeholder} rows={type === 'link-list' ? 2 : 3} maxlength={type === 'link-list' ? 1500 : 1000}></textarea>
+    ) : (
+      <input {...attributes} placeholder={placeholder} type={type === 'phone' ? 'tel' : type} max={type === 'date' ? '9999-12-31' : undefined} maxlength={type === 'date' ? undefined : type === 'url' ? 500 : type === 'email' ? 254 : type === 'phone' ? 32 : 160} />
+    )}
+    <p class="inquiry-error" id={`${id}-error`} hidden></p>
+  </div>
+)}

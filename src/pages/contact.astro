@@ -2,6 +2,11 @@
 import Base from '../layouts/Base.astro';
 import { profile, recruitmentMailto, resumePdf } from '../data/profile';
 import { sitePath } from '../lib/site-path';
+import { getReleaseConfig } from '../../release.config.mjs';
+
+const { localInquiry, inquiryOrigin } = getReleaseConfig();
+const inquiryLink = localInquiry ? sitePath('project-inquiry/')
+  : inquiryOrigin ? new URL('/project-inquiry/', inquiryOrigin).href : undefined;
 ---
 
 <Base title="Contact John Curbi | Full-Time Web Development" description="Contact John Curbi about full-time senior WordPress and web development roles. Find his résumé, LinkedIn and GitHub." current="contact">
@@ -23,4 +28,9 @@ import { sitePath } from '../lib/site-path';
       <li><a class="text-action" href={profile.github} data-analytics-event="github_click" tabindex="0">View GitHub profile</a></li>
     </ul>
   </section>
+  {inquiryLink && <section class="wrap section section-rule" aria-labelledby="project-contact-heading">
+    <h2 id="project-contact-heading">Project inquiries</h2>
+    <p>Have a website or web application project in mind?</p>
+    <a class="text-action" href={inquiryLink} tabindex="0">Start a project inquiry</a>
+  </section>}
 </Base>

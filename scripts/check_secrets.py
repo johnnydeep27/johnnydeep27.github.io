@@ -14,7 +14,7 @@ PATTERNS = {
 }
 FOLDERS = (
     "src", "public", "dist", "tests", ".github", "docs", "scripts",
-    ".review/local-preview-dist", ".review/production-dist",
+    ".review/local-preview-dist", ".review/production-dist", ".review/netlify-dist",
 )
 TEXT_SUFFIXES = {
     ".astro", ".cjs", ".css", ".html", ".js", ".json", ".md", ".mjs",

@@ -1,0 +1,26 @@
+[build]
+  command = "npm run build"
+  publish = ".review/netlify-dist"
+  # Approved releases use a manually triggered build hook.
+  ignore = "true"
+
+[build.environment]
+  NODE_VERSION = "22.23.4"
+  RELEASE_MODE = "production"
+  PORTFOLIO_TARGET = "netlify"
+
+[[redirects]]
+  from = "/"
+  to = "/project-inquiry/"
+  status = 302
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; script-src 'self' https://hcaptcha.com https://*.hcaptcha.com https://www.googletagmanager.com; style-src 'self' https://hcaptcha.com https://*.hcaptcha.com; style-src-attr 'unsafe-inline'; font-src 'self' https://hcaptcha.com https://*.hcaptcha.com; img-src 'self' data: https://hcaptcha.com https://*.hcaptcha.com https://www.googletagmanager.com https://*.google-analytics.com; frame-src https://hcaptcha.com https://*.hcaptcha.com; connect-src 'self' https://api.web3forms.com https://hcaptcha.com https://*.hcaptcha.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com"

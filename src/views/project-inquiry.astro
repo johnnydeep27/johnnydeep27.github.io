@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import InquiryField from '../components/InquiryField.astro';
+import { recruitmentMailto } from '../data/profile';
+import { inquirySteps } from '../data/project-inquiry';
+import { portfolioPath, sitePath } from '../lib/site-path';
+import '../styles/project-inquiry.css';
+
+const reviewIndex = inquirySteps.length;
+const total = reviewIndex + 1;
+---
+
+<Base title="Project Inquiry | John Curbi" description="Tell John Curbi about your website or web application project, from business goals and requirements to budget and timing.">
+  <section class="graphite" aria-labelledby="inquiry-title">
+    <div class="wrap page-intro inquiry-intro">
+      <h1 id="inquiry-title">Project inquiry</h1>
+      <p class="lede">Tell me about your business and the website or web application you have in mind. You can review and edit your answers before sending.</p>
+    </div>
+  </section>
+  <div class="wrap inquiry-shell">
+    <div class="inquiry-fallback" data-inquiry-fallback>
+      <h2>Send an inquiry by email</h2>
+      <p>If the questionnaire is unavailable, <a href={recruitmentMailto}>email John Curbi</a> with your business name, project goals, requirements and target launch window.</p>
+    </div>
+
+    <div data-inquiry-app hidden>
+      <aside class="inquiry-sidebar" aria-label="Questionnaire progress" data-inquiry-progress>
+        <div class="inquiry-progress-header">
+          <p class="inquiry-progress-current" data-inquiry-current>{inquirySteps[0].title}</p>
+          <p id="inquiry-progress-label">Step 1 of {total}</p>
+          <progress aria-labelledby="inquiry-progress-label" value="1" max={total}></progress>
+          <div class="inquiry-segments" aria-hidden="true">
+            {Array.from({ length: total }, (_, index) => <span class:list={[{ 'is-current': index === 0 }]}></span>)}
+          </div>
+          <p class="inquiry-progress-next" data-inquiry-next-label>Next: {inquirySteps[1].title}</p>
+        </div>
+        <ol class="inquiry-steps" role="list">
+          {[...inquirySteps.map(({ shortTitle }) => shortTitle), 'Review'].map((label, index) => (
+            <li aria-current={index === 0 ? 'step' : undefined}>
+              <span class="inquiry-step-number" aria-hidden="true">{index + 1}</span><span class="inquiry-step-name">{label}</span>
+            </li>
+          ))}
+        </ol>
+      </aside>
+
+      <form class="inquiry-card" method="dialog" novalidate autocomplete="off" data-inquiry-form>
+        {inquirySteps.map(({ title, intro, fields, optionalBusinessFields }, index) => (
+          <section data-inquiry-panel hidden={index !== 0} aria-labelledby={`inquiry-step-${index}`}>
+            <h2 id={`inquiry-step-${index}`} tabindex="-1">{title}</h2>
+            <p class="inquiry-panel-intro">{intro}</p>
+            <div class="inquiry-fields">
+              {fields.map((field) => <InquiryField field={field} />)}
+              {optionalBusinessFields && (
+                <details class="inquiry-disclosure inquiry-field-wide" data-inquiry-optional>
+                  <summary>More about your business <span class="inquiry-marker">Optional</span></summary>
+                  <div class="inquiry-fields">
+                    {optionalBusinessFields.map((field) => <InquiryField field={field} />)}
+                  </div>
+                </details>
+              )}
+              {index === reviewIndex - 1 && (
+                <div class="inquiry-field inquiry-field-wide inquiry-privacy" data-field="privacy" data-label="Privacy notice acknowledgment" data-kind="acknowledgment">
+                  <p id="privacy-notice">John uses your answers to assess your project and reply. Web3Forms processes the inquiry and emails it to John. hCaptcha verifies that you’re human. Read the <a href={sitePath('privacy/#project-inquiry-privacy')}>privacy policy</a> before continuing.</p>
+                  <label>
+                    <input type="checkbox" id="privacy" required aria-describedby="privacy-notice privacy-error" />
+                    <span>I’ve read the privacy notice. <span class="inquiry-marker">Required</span></span>
+                  </label>
+                  <p class="inquiry-error" id="privacy-error" hidden></p>
+                </div>
+              )}
+            </div>
+            <div class="inquiry-actions">
+              {index > 0 && <button class="button button-secondary" type="button" data-inquiry-back>Back</button>}
+              <button class="button inquiry-next" type="button" data-inquiry-next>{index === reviewIndex - 1 ? 'Review answers' : 'Continue'}</button>
+            </div>
+          </section>
+        ))}
+
+        <section data-inquiry-panel hidden aria-labelledby="inquiry-review-title">
+          <h2 id="inquiry-review-title" tabindex="-1">Review your inquiry</h2>
+          <p class="inquiry-panel-intro">Check your answers and edit any section. Complete the verification, then select Send inquiry to share your answers with John.</p>
+          <div class="inquiry-review" data-inquiry-review></div>
+          <div class="inquiry-verification">
+            <h3 tabindex="-1" data-inquiry-verification-title>Spam verification</h3>
+            <p data-inquiry-verification-help>hCaptcha loads when you select Start verification.</p>
+            <button class="button button-secondary" type="button" data-inquiry-load-captcha>Start verification</button>
+            <div data-inquiry-captcha></div>
+            <p class="inquiry-status" role="status" data-inquiry-status></p>
+            <p class="inquiry-error" role="alert" data-inquiry-error></p>
+            <p>If verification is unavailable, you can <a href={recruitmentMailto}>email John</a> about your project.</p>
+          </div>
+          <div class="inquiry-actions">
+            <button class="button button-secondary" type="button" data-inquiry-back>Back</button>
+            <button class="button inquiry-next" type="button" data-inquiry-send>Send inquiry</button>
+          </div>
+        </section>
+      </form>
+
+      <section class="inquiry-card inquiry-success" data-inquiry-success hidden aria-labelledby="inquiry-success-title">
+        <h2 id="inquiry-success-title" tabindex="-1">Inquiry sent</h2>
+        <p>Thank you for sharing your project. I’ll review your answers and use the contact details you provided to follow up.</p>
+        <a class="text-action" href={portfolioPath('contact/')}>Return to contact</a>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../lib/project-inquiry';
+</script>

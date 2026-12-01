@@ -267,12 +267,17 @@ test('provides the skip link first and shows an unobscured focus ring', async ({
 
 test('focus follows navigation and content order in both directions', async ({ page }) => {
   await page.goto('./projects/ai-web-development-toolkit/');
-  for (const name of ['Skip to content', 'John Curbi', 'Projects', 'Experience', 'Résumé', 'Contact', 'All projects', 'View the tagged source']) {
+  for (const name of [
+    'Skip to content', 'John Curbi', 'Projects', 'Experience', 'Résumé', 'Contact', 'All projects',
+    'View the v1.2.0 release notes', 'View the tagged source', 'View the passing GitHub Actions run',
+  ]) {
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toHaveText(name);
   }
-  await page.keyboard.press('Shift+Tab');
-  await expect(page.getByRole('link', { name: 'All projects' })).toBeFocused();
+  for (const name of ['View the tagged source', 'View the v1.2.0 release notes', 'All projects']) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('link', { name })).toBeFocused();
+  }
 });
 
 test('respects reduced motion', async ({ page }) => {
@@ -341,7 +346,7 @@ for (const width of [320, 390, 768, 1280, 1440]) {
         }));
         expect(sizes.viewport).toBe(width);
         expect(sizes.content).toBeLessThanOrEqual(width);
-        const action = page.getByRole('link', { name: path === './' ? 'Explore my work' : 'View the tagged source' });
+        const action = page.getByRole('link', { name: path === './' ? 'Explore my work' : 'View the v1.2.0 release notes' });
         expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       });
     }

@@ -128,8 +128,9 @@ test('project index links the approved case, omits review summaries, and credits
   await expect(summaries).toHaveCount(0);
   await detail.filter({ hasText: 'AI Web Development Toolkit' }).click();
   await expect(page).toHaveURL(/\/projects\/ai-web-development-toolkit\/$/);
-  await expect(page.getByRole('link', { name: 'View the tagged source' })).toHaveAttribute('href', /tree\/v1\.1\.0$/);
-  await expect(page.getByRole('link', { name: 'View the passing GitHub Actions run' })).toHaveAttribute('href', /actions\/runs\/46350448484$/);
+  await expect(page.getByRole('link', { name: 'View the v1.2.0 release notes' })).toHaveAttribute('href', /releases\/tag\/v1\.2\.0$/);
+  await expect(page.getByRole('link', { name: 'View the tagged source' })).toHaveAttribute('href', /tree\/v1\.2\.0$/);
+  await expect(page.getByRole('link', { name: 'View the passing GitHub Actions run' })).toHaveAttribute('href', /actions\/runs\/46582974488$/);
   const onThisPage = page.getByRole('navigation', { name: 'On this page' });
   await onThisPage.getByRole('link', { name: 'Verification and limits' }).click();
   await expect(page).toHaveURL(/#verification-and-limits$/);
